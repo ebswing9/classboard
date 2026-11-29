@@ -891,12 +891,14 @@ async function checkAndCelebrateReward(studentId, studentName){
   }catch(e){ console.error('reward celebration check error', e); }
   showPendingManualPoints(studentId);
 }
-// 포인트 → 하트 뱃지 문자열 (10점당 하트 1개, 100점 이상이면 특별 아이콘 1개로 표시)
+// 포인트 → 하트 뱃지 문자열 (10점당 ❤️ 1개, 50점마다 💖 1개로 묶음, 100점 이상이면 특별 아이콘 1개로 표시)
 function pointsToHearts(points){
   const p = points || 0;
   if(p >= 100) return '🌟';
   const n = Math.min(9, Math.floor(p/10));
-  return n > 0 ? '❤️'.repeat(n) : '';
+  // 50점(하트 5개)마다 💖 1개로 묶어서 표시
+  const big = Math.floor(n/5), small = n % 5;
+  return (big > 0 ? '💖'.repeat(big) : '') + (small > 0 ? '❤️'.repeat(small) : '');
 }
 
 let db;
@@ -1682,7 +1684,7 @@ async function openDrawOverlay(){
   grid.querySelectorAll('.name-pill:not(.done)').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       selectedStudent = { id: btn.dataset.id, name: btn.dataset.name };
-      showPendingManualPoints(selectedStudent.id);
+      checkAndCelebrateReward(selectedStudent.id, selectedStudent.name);
       const hearts = pointsToHearts(pointsVal[selectedStudent.id]);
       document.getElementById('drawingForLabel').innerHTML = `✏️ ${escapeHtml(selectedStudent.name)}님 ${hearts ? `<span class="pill-hearts">${hearts}</span>` : ''}`;
       document.getElementById('drawStepName').style.display = 'none';
@@ -1766,6 +1768,7 @@ async function openSurveyOverlay(){
   grid.querySelectorAll('.name-pill:not(.done)').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       svStudent = { id: btn.dataset.id, name: btn.dataset.name };
+      checkAndCelebrateReward(svStudent.id, svStudent.name);
       document.getElementById('svForLabel').textContent = '✏️ ' + svStudent.name + '님 · ' + (svCfg.title || '설문');
       document.getElementById('svStepName').style.display = 'none';
       document.getElementById('svStepCanvas').style.display = 'block';
@@ -1831,6 +1834,7 @@ async function openVoteOverlay(){
   grid.querySelectorAll('.name-pill:not(.done)').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       vtStudent = { id: btn.dataset.id, name: btn.dataset.name };
+      checkAndCelebrateReward(vtStudent.id, vtStudent.name);
       vtChoice = -1;
       document.getElementById('vtForLabel').textContent = vtStudent.name + '님 · ' + (vtCfg.title || '투표');
       const box = document.getElementById('vtOpts');
@@ -2373,7 +2377,7 @@ function pzReturnPending(){
 async function pzAttempt(student){
   if(pzBusy || !pzPending || !pzCfg) return;
   pzBusy = true;
-  showPendingManualPoints(student.id);
+  checkAndCelebrateReward(student.id, student.name);
   const piece = pzPending.piece, slot = pzPending.slot, sid = student.id, name = student.name, d = todayStr(), pid = pzCfg.id;
   try{
     const c = await pzCalc(sid);
@@ -2602,6 +2606,7 @@ async function caRenderNames(){
   grid.querySelectorAll('.ca-pill:not(.done)').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       caStudent = { id: btn.dataset.id, name: btn.dataset.name };
+      checkAndCelebrateReward(caStudent.id, caStudent.name);
       if(caRaw && (caRaw.mode === 'yesno' || caRaw.mode === 'yesonly')){
         caSubmit({ answer: caChoice });          // 네/아니오를 먼저 골랐으니 이름만 고르면 끝
       } else {
@@ -2829,7 +2834,7 @@ async function gameOpen(){
   await gameRenderPick();
 }
 async function gameStartFor(student, left){
-  showPendingManualPoints(student.id);
+  checkAndCelebrateReward(student.id, student.name);
   gameStudent = student; gameRemaining = left;
   gameStarted = false; gameDenied = false; gameSubmitted = false;
   let best = 0;
