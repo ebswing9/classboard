@@ -890,16 +890,16 @@
       </div>
     </div>
 
-    <!-- ===== 설정 (하위 탭: 일반 / 시간표 / 학생 명단 / 급식) ===== -->
+    <!-- ===== 설정 (하위 탭: 시간표 / 일반 / 학생 명단 / 급식) ===== -->
     <div class="tab-panel" id="tab-settings">
       <div class="tabs subtabs">
-        <button class="tab-btn active" data-subtab="general">일반</button>
-        <button class="tab-btn" data-subtab="timetable">시간표</button>
+        <button class="tab-btn active" data-subtab="timetable">시간표</button>
+        <button class="tab-btn" data-subtab="general">일반</button>
         <button class="tab-btn" data-subtab="roster">학생 명단</button>
         <button class="tab-btn" data-subtab="meal">급식</button>
       </div>
 
-      <div class="tab-panel active" id="subtab-general">
+      <div class="tab-panel" id="subtab-general">
         <div class="section">
           <h3>⏸️ 대시보드 일시 정지</h3>
           <p class="hint">켜두면 학생들이 대시보드에 접속했을 때 화면 대신 "잠시 쉬고 있어요" 안내만 보여요. 출석·퀴즈·포인트 등 모든 기록과 설정은 전혀 건드리지 않으니, 끄면 그대로 원래대로 돌아와요.</p>
@@ -941,7 +941,7 @@
       </div>
 
     <!-- 시간표 (설정 하위 탭) -->
-    <div class="tab-panel" id="subtab-timetable">
+    <div class="tab-panel active" id="subtab-timetable">
       <div class="section">
         <h3>📚 주간 기본 시간표</h3>
         <p class="hint">요일이 열, 교시가 행이에요. 다 입력한 뒤 저장 버튼 한 번이면 전체 반영돼요.</p>
