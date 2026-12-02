@@ -288,10 +288,25 @@
 
   /* 펭귄 게임 */
   #gameIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover{ transform:scale(1.08); }
-  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active{ transform:scale(0.92); }
+  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn, #groupIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
+  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover, #groupIconBtn:hover{ transform:scale(1.08); }
+  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active, #groupIconBtn:active{ transform:scale(0.92); }
 
+  #grpOverlay{ position:fixed; top:0; right:0; bottom:0; left:0; z-index:300; background:rgba(74,68,88,0.55); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
+  #grpOverlay.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
+  #grpOverlay .grp-box{ position:relative; background:#fff; border-radius:28px; padding:26px 28px 24px; width:min(560px,92vw); max-height:88vh; overflow-y:auto; box-shadow:0 12px 40px rgba(120,100,180,.28); }
+  #grpOverlay .close-x{ top:12px; right:12px; width:28px; height:28px; font-size:12px; }
+  #grpOverlay h2{ font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:22px; color:var(--pink-deep); margin:0 0 4px; }
+  #grpOverlay .grp-sub{ font-size:13px; font-weight:700; color:var(--muted); margin-bottom:14px; }
+  #grpOverlay .grp-row{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; background:#f8f5fd; border-radius:20px; padding:12px 16px; margin-bottom:8px; }
+  #grpOverlay .grp-row.r1{ background:#dcedfc; } #grpOverlay .grp-row.r1 .grp-av, #grpOverlay .grp-row.r1 .grp-no{ color:#3f78b8; }
+  #grpOverlay .grp-row.r2{ background:#fff0c4; } #grpOverlay .grp-row.r2 .grp-av, #grpOverlay .grp-row.r2 .grp-no{ color:#a8780c; }
+  #grpOverlay .grp-row.r3{ background:#ffe3ee; } #grpOverlay .grp-row.r3 .grp-av, #grpOverlay .grp-row.r3 .grp-no{ color:#c2487f; }
+  #grpOverlay .grp-no{ width:34px; height:34px; border-radius:50%; background:#fff; color:var(--pink-deep); font-weight:800; font-size:17px; text-align:center; line-height:34px; margin-right:14px; box-shadow:0 2px 6px rgba(160,140,190,.2); -webkit-flex-shrink:0; flex-shrink:0; }
+  #grpOverlay .grp-nm{ font-weight:800; font-size:20px; }
+  #grpOverlay .grp-r{ margin-left:auto; text-align:right; }
+  #grpOverlay .grp-av{ font-weight:800; font-size:20px; color:var(--text); }
+  #grpOverlay .grp-in{ font-size:12px; font-weight:700; color:var(--muted); margin-top:2px; }
   #imgOverlay{ position:fixed; top:0; right:0; bottom:0; left:0; z-index:300; background:rgba(74,68,88,0.55); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #imgOverlay.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
   .img-box{ position:relative; background:#fffafc; border-radius:28px; padding:26px 22px 18px; box-shadow:0 18px 46px rgba(74,68,88,0.32), 0 0 0 6px rgba(255,255,255,0.55); max-width:96vw; text-align:center; }
@@ -441,6 +456,92 @@
 
   /* 포인트 축하 토스트 */
   #pointToast{ position:fixed; top:50%; left:50%; -webkit-transform:translate(-50%,-50%) scale(.6); transform:translate(-50%,-50%) scale(.6); background:linear-gradient(135deg, var(--pink), var(--lav) 55%, var(--sky)); color:var(--text); font-family:'MapleStory','Jua',sans-serif; font-size:20px; padding:20px 36px; border-radius:26px; box-shadow:0 14px 32px rgba(160,140,190,0.4), 0 0 0 3px rgba(255,255,255,0.8); opacity:0; pointer-events:none; -webkit-transition:opacity .3s ease, -webkit-transform .4s cubic-bezier(.3,1.5,.5,1); transition:opacity .3s ease, transform .4s cubic-bezier(.3,1.5,.5,1); z-index:99998; text-align:center; white-space:nowrap; }
+  /* ===== 독서실 모드 (점심시간 잠금 화면) — 대시보드와 같은 배경·카드·젤리 타일 ===== */
+  #studyOverlay{ display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:9990; overflow-y:auto; -webkit-overflow-scrolling:touch; font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif; color:var(--text);
+    background: radial-gradient(circle at 8% 12%, var(--pink) 0%, transparent 32%), radial-gradient(circle at 92% 15%, var(--sky) 0%, transparent 34%), radial-gradient(circle at 15% 90%, var(--yellow) 0%, transparent 30%), radial-gradient(circle at 88% 88%, var(--lav) 0%, transparent 34%), linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3)); }
+  #studyOverlay .sr-wrap{ box-sizing:border-box; min-height:100%; padding:22px; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-orient:vertical; -webkit-flex-direction:column; flex-direction:column; }
+  #studyOverlay .sr-top{ -webkit-flex:0 0 auto; flex:0 0 auto; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-orient:horizontal; -webkit-flex-direction:row; flex-direction:row; -webkit-box-align:center; -webkit-align-items:center; align-items:center; padding:20px 30px; margin-bottom:18px; }
+  #studyOverlay .sr-ttl{ -webkit-flex:1 1 0; flex:1 1 0; min-width:0; }
+  #studyOverlay .sr-h{ font-family:'MapleStory','Jua',sans-serif; font-size:clamp(24px,2.6vw,38px); font-weight:400; line-height:1.2; }
+  #studyOverlay .sr-d{ margin-top:6px; font-size:15px; font-weight:700; color:var(--pink-deep); }
+  #studyOverlay .sr-clockbox{ -webkit-flex:0 0 auto; flex:0 0 auto; padding:0 20px; text-align:center; }
+  #srClock{ font-family:'Jua',sans-serif; font-weight:400; font-size:clamp(46px,6vw,96px); line-height:1; color:var(--text); font-variant-numeric:tabular-nums; }
+  #studyOverlay .sr-rem{ -webkit-flex:1 1 0; flex:1 1 0; min-width:0; max-width:430px; margin-left:auto; }
+  #studyOverlay .sr-remtxt{ text-align:right; font-size:15px; font-weight:700; color:var(--muted); margin-bottom:8px; }
+  #studyOverlay .sr-remtxt b{ color:var(--text); font-size:20px; margin:0 2px; }
+  #studyOverlay .sr-bar{ height:12px; border-radius:8px; background:#eee8f6; overflow:hidden; }
+  #srBarFill{ height:100%; width:0; border-radius:8px; background:var(--pink-deep); -webkit-transition:width .8s linear; transition:width .8s linear; }
+  #studyOverlay .sr-chips{ text-align:right; margin-top:10px; }
+  #studyOverlay .sr-chips span{ display:inline-block; margin-left:6px; padding:4px 12px; border-radius:14px; font-size:13px; font-weight:800; }
+  #studyOverlay .sr-chips .in{ background:var(--mint); color:#1f7d63; }
+  #studyOverlay .sr-chips .away{ background:var(--yellow); color:#9a7410; }
+  #studyOverlay .sr-chips .out{ background:#e8e5ee; color:#8f88a6; }
+  #studyOverlay .sr-main{ -webkit-flex:1 1 auto; flex:1 1 auto; padding:24px 22px; }
+  #srGrid{ font-size:0; }
+  .sr-tile{ display:inline-block; vertical-align:top; width:15.3%; margin:0.65%; box-sizing:border-box; height:clamp(92px,15vh,142px); padding-top:clamp(20px,3.4vh,34px); border-radius:22px; background:#e6e2ee; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; font-size:16px;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,0.8), inset 0 -4px 0 rgba(120,100,180,0.12), 0 5px 10px rgba(155,127,234,0.12); -webkit-transition:-webkit-transform .12s; transition:transform .12s; }
+  .sr-tile:active{ -webkit-transform:translateY(3px) scale(.97); transform:translateY(3px) scale(.97); }
+  .sr-tile .n{ color:var(--muted); font-size:clamp(19px,2.9vh,30px); font-weight:800; line-height:1.2; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 6px; }
+  .sr-tile .t{ margin-top:5px; font-size:clamp(11px,1.7vh,15px); font-weight:800; line-height:1.2; color:#8a7fb0; min-height:1.2em; }
+  .sr-tile.in{ background:#7fd3b3; box-shadow:inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -4px 0 rgba(40,120,95,0.2), 0 6px 12px rgba(79,190,156,0.35); }
+  .sr-tile.in .t{ color:#17614b; }
+  .sr-tile.away{ background:#ffdf85; box-shadow:inset 0 3px 0 rgba(255,255,255,0.6), inset 0 -4px 0 rgba(190,140,20,0.2), 0 6px 12px rgba(240,185,58,0.3); }
+  .sr-tile.away .t{ color:#8a6208; }
+  .sr-tile.out{ background:#e6e2ee; box-shadow:inset 0 3px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(120,110,150,0.1); }
+  .sr-tile.out .n{ color:var(--muted); }
+  .sr-tile.out .t{ color:var(--muted); }
+  #srSheet{ display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:9995; background:rgba(74,68,88,0.38); }
+  #srSheet.open{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-align:center; -webkit-align-items:center; align-items:center; -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center; }
+  #srSheet .card{ background:#fff; border-radius:26px; padding:24px 26px 20px; text-align:center; box-shadow:0 14px 40px rgba(74,68,88,0.25); max-width:90%; }
+  #srSheet .who{ font-family:'MapleStory','Jua',sans-serif; font-size:22px; margin-bottom:4px; }
+  #srSheet .st{ font-size:13px; font-weight:700; color:var(--muted); margin-bottom:14px; }
+  .sr-act{ border:none; border-radius:16px; padding:16px 0; width:132px; margin:5px; font-size:19px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .sr-act.a{ background:#ffefb8; color:#7a5d00; }
+  .sr-act.b{ background:#ffd6e4; color:#a23a62; }
+  .sr-act.c{ background:#d6f3e6; color:#2a7d62; }
+  #srSheet .cancel{ display:block; margin:8px auto 0; border:none; background:none; color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; padding:6px 14px; font-family:inherit; }
+  #srToast{ display:none; position:fixed; left:50%; bottom:30px; -webkit-transform:translateX(-50%); transform:translateX(-50%); z-index:9996; background:#fff; border-radius:24px; padding:12px 14px 12px 20px; font-size:15px; font-weight:700; box-shadow:0 8px 26px rgba(74,68,88,0.22); white-space:nowrap; }
+  #srToast button{ border:none; background:#ffe3ee; color:#c2487f; font-weight:800; font-size:13.5px; padding:7px 14px; border-radius:16px; margin-left:12px; cursor:pointer; font-family:inherit; }
+  @media (max-width:900px){ #studyOverlay .sr-top{ -webkit-flex-wrap:wrap; flex-wrap:wrap; padding:16px 18px; } #studyOverlay .sr-ttl{ -webkit-flex:1 1 40%; flex:1 1 40%; } #studyOverlay .sr-rem{ -webkit-flex:1 1 100%; flex:1 1 100%; max-width:none; margin-top:12px; } #studyOverlay .sr-wrap{ padding:12px; } .sr-tile{ width:30.7%; margin:1.3%; } }
+
+  .sr-tile{ position:relative; }
+  .sr-tile .n{ font-family:'MapleStory','Jua',sans-serif; font-weight:400; }
+  .sr-tile.in{ background:#7fd3b3; } .sr-tile.away{ background:#ffdf85; } .sr-tile.out{ background:#e6e2ee; }
+  .sr-tile.in::after,.sr-tile.away::after,.sr-tile.out::after{ content:""; position:absolute; top:-9px; right:-6px; width:34px; height:34px; box-sizing:border-box; border:3px solid #ebe8f0; border-radius:50%; background-color:#fff; background-position:center; background-repeat:no-repeat; background-size:20px 20px; box-shadow:0 2px 5px rgba(120,100,180,.22); }
+  .sr-tile.in::after{ border-color:#7fd3b3; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6.5c3-1.4 6-1.2 9 .8 3-2 6-2.2 9-.8V18c-3-1.4-6-1.2-9 .8-3-2-6-2.2-9-.8z' fill='%23e9f8f1' stroke='%232f9c78' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12 7.3v11.4' stroke='%232f9c78' stroke-width='1.6'/%3E%3C/svg%3E"); }
+  .sr-tile.away::after{ border-color:#ffdf85; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5z' fill='%23fff3d1' stroke='%23c98a2b' stroke-width='1.8'/%3E%3Cpath d='M16 10h1.5a2.5 2.5 0 010 5H15.5' fill='none' stroke='%23c98a2b' stroke-width='1.8'/%3E%3Cpath d='M8 3.5v2.5M12 3v3' stroke='%23f78fb3' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .sr-tile.out::after{ border-color:#d9d4e4; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 3a9 9 0 100 18 7.5 7.5 0 01-5-7 7.5 7.5 0 015-11z' fill='%23b7a6f0'/%3E%3C/svg%3E"); }
+  #studyOverlay .sr-h{ font-weight:700; display:inline-block; padding:13px 32px 13px 26px !important; border-radius:34px !important; font-size:clamp(26px,2.9vw,42px) !important; background:#ffe3ee; color:#c2487f; padding:6px 18px 6px 14px; border-radius:22px; }
+  #studyOverlay .sr-h .ic{ display:inline-block; width:1.5em; height:1.5em; box-sizing:border-box; border:3px solid #f78fb3; border-radius:50%; background:#fff; vertical-align:middle; position:relative; margin:-4px 14px 0 -8px; box-shadow:0 2px 5px rgba(120,100,180,.22); }
+  #studyOverlay .sr-h .ic svg{ position:absolute; top:50%; left:50%; width:.9em; height:.9em; margin:-.45em 0 0 -.45em; }
+  #studyOverlay .sr-bar{ overflow:visible; height:14px; }
+  #srBarFill{ position:relative; }
+
+  .sr-tile.in .n{ font-weight:700; }
+  .sr-tile .tot{ margin-top:2px; letter-spacing:-0.3px; font-size:clamp(10.5px,1.5vh,13px); font-weight:700; line-height:1.2; color:rgba(74,68,88,.55); min-height:1.2em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px; }
+  .sr-tile.in .tot{ color:rgba(23,97,75,.7); } .sr-tile.away .tot{ color:rgba(138,98,8,.7); }
+  .sr-tile .stars{ position:absolute; top:9px; left:11px; height:12px; line-height:0; }
+  .sr-tile .stars svg{ -webkit-filter:drop-shadow(0 2px 2px rgba(74,68,88,.18)); filter:drop-shadow(0 2px 2px rgba(74,68,88,.18)); width:12px; height:12px; margin-right:1px; vertical-align:top; }
+  .sr-tile .stars b{ font-size:10px; font-weight:800; color:#7a5200; margin-left:2px; line-height:12px; vertical-align:top; }
+  @media (max-width:900px){ .sr-tile .stars{ left:9px; top:9px; height:10px; } .sr-tile .stars svg{ width:10px; height:10px; } .sr-tile .stars b{ font-size:9px; line-height:10px; } }
+  #studyOverlay .sr-top{ -webkit-flex-wrap:wrap; flex-wrap:wrap; }
+  #studyOverlay .sr-who{ -webkit-flex:0 0 100%; flex:0 0 100%; margin-top:14px; padding-top:14px; border-top:2px dotted #eee8f6; font-size:0; }
+  #studyOverlay .sr-who:empty{ display:none; }
+  #studyOverlay .sr-who span{ display:inline-block; margin:3px 6px 3px 0; padding:5px 14px; border-radius:16px; background:var(--mint); color:#1f7d63; font-size:clamp(14px,2vh,18px); font-weight:800; }
+  
+  #studyOverlay .sr-h{ white-space:nowrap; }
+  @media (max-width:900px){ #studyOverlay .sr-h{ font-size:23px !important; padding:10px 22px 10px 18px !important; } }
+  .sr-tile.out{ background:#ebe8f0; box-shadow:inset 0 3px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(120,110,150,0.1); }
+  .sr-tile.out .n, .sr-tile.out .t{ color:var(--muted); } .sr-tile.out .tot{ color:rgba(74,68,88,.45); }
+  .sr-tile.none .n{ color:var(--muted); }
+  /* 입실 전: 회색 */
+  .sr-tile.void{ background:#ebe8f0; box-shadow:inset 0 3px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(120,110,150,0.1); }
+  .sr-tile.void .n{ color:var(--muted); text-decoration:line-through; }
+  .sr-tile.void .t{ color:#d9668f; }
+  .sr-tile.void .tot{ color:rgba(74,68,88,.45); }
+  .sr-tile.none{ background:#ebe8f0; box-shadow:inset 0 3px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(120,110,150,0.1); }
+  #studyOverlay .sr-who{ text-align:right; }
+  #studyOverlay .sr-who span{ margin:3px 0 3px 6px; }
   #suspendOverlay{ display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:linear-gradient(135deg, var(--pink), var(--sky)); z-index:9999; align-items:center; justify-content:center; text-align:center; }
   #suspendOverlay .emoji{ font-size:56px; margin-bottom:16px; }
   #suspendOverlay .msg{ font-family:'MapleStory','Jua',sans-serif; font-size:20px; font-weight:400; color:var(--text); }
@@ -490,6 +591,19 @@
 </head>
 <body>
 <div id="configErrorBanner"></div>
+<div id="studyOverlay">
+  <div class="sr-wrap">
+    <div class="card sr-top">
+      <div class="sr-ttl"><div class="sr-h"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5c3-1.4 6-1.2 9 .8 3-2 6-2.2 9-.8V18c-3-1.4-6-1.2-9 .8-3-2-6-2.2-9-.8z" fill="#ffeaf2" stroke="#e0679a" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.3v11.4" stroke="#e0679a" stroke-width="1.6"/></svg></span>독서실 모드</div><div class="sr-d" id="srDate"></div></div>
+      <div class="sr-clockbox"><div id="srClock">--:--</div></div>
+      <div class="sr-rem"><div class="sr-remtxt" id="srRemTxt"></div><div class="sr-bar"><div id="srBarFill"></div></div><div class="sr-chips" id="srChips"></div></div>
+      <div class="sr-who" id="srWho"></div>
+    </div>
+    <div class="card sr-main"><div id="srGrid"></div></div>
+  </div>
+  <div id="srSheet"><div class="card" id="srSheetCard"></div></div>
+  <div id="srToast"><span id="srToastMsg"></span><button type="button" id="srUndoBtn">취소</button></div>
+</div>
 <div id="suspendOverlay">
   <div class="box">
     <div class="emoji">🌙</div>
@@ -528,6 +642,7 @@
             <button id="surveyIconBtn" title="설문">📝</button>
             <button id="voteIconBtn" title="투표">✅</button>
             <button id="imgIconBtn" title="이미지">📌</button>
+            <button id="groupIconBtn" title="분단별 공부 시간"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#f78fb3" d="M9 9h6v11H9z"/><path fill="#ffc83d" d="M2.5 13H9v7H2.5z"/><path fill="#79b3ec" d="M15 15h6.5v5H15z"/><path fill="#f78fb3" d="M12 3l1.1 2.3 2.5.3-1.8 1.7.5 2.5L12 8.6 9.7 9.8l.5-2.5-1.8-1.7 2.5-.3z"/></svg></button>
           </div>
           <button class="panel-close" id="panelCloseBtn">✕</button>
         </div>
@@ -608,6 +723,15 @@
     <div id="drawStepDone" style="display:none;">
       <div class="draw-done">🎉 제출 완료 🎉</div>
     </div>
+  </div>
+</div>
+
+<div id="grpOverlay">
+  <div class="grp-box">
+    <button class="close-x" id="closeGrpOverlay">✕</button>
+    <h2>분단별 공부 시간</h2>
+    <div class="grp-sub" id="grpSub"></div>
+    <div id="grpList"></div>
   </div>
 </div>
 
@@ -899,6 +1023,209 @@ function pointsToHearts(points){
   // 50점(하트 5개)마다 💖 1개로 묶어서 표시
   const big = Math.floor(n/5), small = n % 5;
   return (big > 0 ? '💖'.repeat(big) : '') + (small > 0 ? '❤️'.repeat(small) : '');
+}
+
+
+// ================= 독서실 모드 =================
+// 설정 config/studyRoom {enabled, from, to, start, end, offDate}. 시작~종료 시각 동안 대시보드 전체를 독서실 화면으로 덮음.
+// 기록 studyRoom/{날짜}/{학생id} = { name, segs:{ 키:{ in, out|null, why:'away'|'out'|null, lim, xt } } }
+//   - 공부 구간(seg)을 쌓는 방식: 입실=새 구간 시작, 외출=구간 종료(why:'away'), 복귀=새 구간, 퇴실=구간 종료(why:'out')
+//   - 공부 시간 = 구간 길이의 합(외출한 시간은 자동으로 빠짐). 퇴실을 안 눌렀으면 lim(종료 시각)까지로 계산
+let dashSuspended = false;
+let srCfg = null, srOffset = 0, srActive = false, srRef = null, srData = {}, srRoster = [], srSheetSid = null, srUndo = null, srUndoTimer = null, srBusy = false;
+function srNow(){ return Date.now() + srOffset; }          // 서버 시각 기준(칠판 시계가 틀려도 안전)
+function srToday(){ return todayStr(new Date(srNow())); }
+function srMinOf(hhmm){ const p = String(hhmm || '').split(':'); return (parseInt(p[0],10) || 0) * 60 + (parseInt(p[1],10) || 0); }
+function srWindowMs(dateStr, hhmm){ const p = dateStr.split('-'); const mm = srMinOf(hhmm); return new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10), Math.floor(mm/60), mm % 60, 0, 0).getTime(); }
+function srHM(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function srIsActive(){
+  const c = srCfg; if(!c || !c.enabled) return false;
+  const d = srToday();
+  if(c.from && d < c.from) return false;
+  if(c.to && d > c.to) return false;
+  if(c.offDate === d) return false;
+  const n = srNow();
+  return n >= srWindowMs(d, c.start || '12:30') && n < srWindowMs(d, c.end || '13:10');
+}
+function srApplyLock(){
+  const st = srActive && !dashSuspended;
+  document.getElementById('suspendOverlay').style.display = dashSuspended ? 'flex' : 'none';
+  document.getElementById('studyOverlay').style.display = st ? 'block' : 'none';
+  document.getElementById('app').style.display = (dashSuspended || st) ? 'none' : '';
+}
+function srSegs(sid){
+  const e = srData[sid]; if(!e || !e.segs) return [];
+  return Object.keys(e.segs).map(function(k){ const s = e.segs[k]; return { k:k, in:s.in, out:s.out || null, why:s.why || null, lim:s.lim || 0, xt:s.xt || null }; }).sort(function(a,b){ return a.in - b.in; });
+}
+function srState(sid){
+  const s = srSegs(sid); if(!s.length) return { st:'none', segs:s };
+  const l = s[s.length - 1];
+  if(!l.out) return { st:'in', seg:l, segs:s };
+  if(l.why === 'away') return { st:'away', seg:l, segs:s };
+  return { st:'out', seg:l, segs:s };
+}
+function srStudyMin(segs){
+  let ms = 0; const now = srNow();
+  segs.forEach(function(g){ const end = g.out || Math.max(g.in, Math.min(now, g.lim || now)); ms += Math.max(0, end - g.in); });
+  return Math.round(ms / 60000);
+}
+function srDur(m){ m = Math.round(m); if(m < 60) return m + '분'; const h = Math.floor(m / 60), r = m % 60; return h + '시간' + (r ? r + '분' : ''); }
+const SR_STAR = '<svg viewBox="0 0 24 24"><polygon transform="translate(0,1.6)" points="12,1.8 15.2,8.6 22.5,9.5 17.1,14.6 18.5,22 12,18.3 5.5,22 6.9,14.6 1.5,9.5 8.8,8.6" fill="#e9a21c" stroke="#e9a21c" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,1.8 15.2,8.6 22.5,9.5 17.1,14.6 18.5,22 12,18.3 5.5,22 6.9,14.6 1.5,9.5 8.8,8.6" fill="#ffd34d" stroke="#ffd34d" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+let srPrior = {}, srLastRender = 0;   // srPrior: 오늘 이전 날짜들의 누적 공부 시간(분)
+function srSegsOfEntry(e){
+  if(!e || !e.segs) return [];
+  return Object.keys(e.segs).map(function(k){ const s = e.segs[k]; return { k:k, in:s.in, out:s.out || null, why:s.why || null, lim:s.lim || 0, xt:s.xt || null }; }).sort(function(a,b){ return a.in - b.in; });
+}
+async function srLoadPrior(){
+  try{
+    const all = (await db.ref('studyRoom').once('value')).val() || {};
+    const today = srToday(), sum = {};
+    Object.keys(all).forEach(function(d){
+      if(d >= today) return;
+      const day = all[d] || {};
+      Object.keys(day).forEach(function(sid){ if(day[sid] && day[sid].void) return; sum[sid] = (sum[sid] || 0) + srStudyMin(srSegsOfEntry(day[sid])); });
+    });
+    srPrior = sum;
+  }catch(e){ console.error('study prior error', e); }
+  if(srActive) srRender();
+}
+function srCloseOthers(){
+  ['drawOverlay','surveyOverlay','voteOverlay','imgOverlay','pzPicker','classAlertOverlay'].forEach(function(id){
+    if(id === 'classAlertOverlay') return;                      // 교실 알림은 막지 않음
+    const e = document.getElementById(id); if(e) e.classList.remove('open');
+  });
+  const po = document.getElementById('puzzleOverlay'); if(po && po.classList.contains('open')) document.getElementById('pzCloseBtn').click();
+  const go = document.getElementById('gameOverlay'); if(go && go.classList.contains('open') && typeof gameCloseAll === 'function') gameCloseAll();
+}
+function srUpdateHead(){
+  const c = srCfg || {}, d = srToday(), n = srNow();
+  const t0 = srWindowMs(d, c.start || '12:30'), t1 = srWindowMs(d, c.end || '13:10');
+  const WD = ['일','월','화','수','목','금','토'], nd = new Date(n);
+  document.getElementById('srClock').textContent = srHM(n);
+  document.getElementById('srDate').textContent = (nd.getMonth() + 1) + '월 ' + nd.getDate() + '일 (' + WD[nd.getDay()] + ')';
+  const left = Math.max(0, Math.ceil((t1 - n) / 60000));
+  document.getElementById('srRemTxt').innerHTML = (c.end || '13:10') + '까지<b>' + left + '</b>분';
+  document.getElementById('srBarFill').style.width = Math.max(0, Math.min(100, (n - t0) / Math.max(1, t1 - t0) * 100)) + '%';
+  let nIn = 0, nAway = 0, nOut = 0;
+  srRoster.forEach(function(s){ if(srIsVoid(s.id)) return; const st = srState(s.id).st; if(st === 'in') nIn++; else if(st === 'away') nAway++; else if(st === 'out') nOut++; });
+  const ins = []; srRoster.forEach(function(s){ if(srIsVoid(s.id)) return; const x = srState(s.id); if(x.st === 'in') ins.push({ n:s.name, t:x.segs[0].in }); });
+  ins.sort(function(a,b){ return a.t - b.t; });
+  document.getElementById('srWho').innerHTML = ins.map(function(o){ return '<span>' + escapeHtml(o.n) + '</span>'; }).join('');
+  document.getElementById('srChips').innerHTML = '<span class="in">공부 중 ' + nIn + '</span>' + (nAway ? '<span class="away">외출 ' + nAway + '</span>' : '') + (nOut ? '<span class="out">퇴실 ' + nOut + '</span>' : '');
+}
+function srIsVoid(sid){ return !!(srData[sid] && srData[sid].void); }
+function srRender(){
+  const grid = document.getElementById('srGrid');
+  srLastRender = Date.now();
+  grid.innerHTML = srRoster.map(function(s){
+    const x = srState(s.id), vd = srIsVoid(s.id) && x.st !== 'none', td = (x.st === 'none' || vd) ? 0 : srStudyMin(x.segs), tot = (srPrior[s.id] || 0) + td;
+    let t = '';
+    if(vd) t = '무효'; else if(x.st === 'in') t = '오늘 ' + srDur(td); else if(x.st === 'away') t = '외출 중 · ' + srDur(td); else if(x.st === 'out') t = '퇴실 · ' + srDur(td);
+    const ns = Math.floor(tot / 60); let stars = '';
+    if(ns <= 4){ for(let k = 0; k < ns; k++) stars += SR_STAR; } else stars = SR_STAR + '<b>\u00d7' + ns + '</b>';
+    return '<div class="sr-tile ' + (vd ? 'void' : (x.st === 'none' ? 'none' : x.st)) + '" data-id="' + s.id + '" data-name="' + escapeHtml(s.name) + '"><div class="stars">' + stars + '</div><div class="n">' + escapeHtml(s.name) + '</div><div class="t">' + t + '</div><div class="tot">' + (tot > 0 ? '누적 ' + srDur(tot) : '') + '</div></div>';
+  }).join('');
+  srUpdateHead();
+}
+function srToast(msg, undoObj){
+  srUndo = undoObj || null;
+  document.getElementById('srToastMsg').textContent = msg;
+  document.getElementById('srUndoBtn').style.display = undoObj ? '' : 'none';
+  const el = document.getElementById('srToast'); el.style.display = 'block';
+  clearTimeout(srUndoTimer);
+  srUndoTimer = setTimeout(function(){ el.style.display = 'none'; srUndo = null; }, 4500);
+}
+// 변경 내용을 쓰고, 되돌리기용으로 이전 값도 돌려줌. changes = { 구간키: 값 또는 null(삭제) }
+function srApply(sid, name, changes){
+  const base = db.ref('studyRoom/' + srToday() + '/' + sid);
+  const prev = {};
+  Object.keys(changes).forEach(function(k){
+    const cur = (srData[sid] && srData[sid].segs && srData[sid].segs[k]) || null;
+    prev[k] = cur ? JSON.parse(JSON.stringify(cur)) : null;
+  });
+  const jobs = Object.keys(changes).map(function(k){ const r = base.child('segs').child(k); return changes[k] === null ? r.remove() : r.set(changes[k]); });
+  jobs.push(base.child('name').set(name));
+  return Promise.all(jobs).then(function(){ return { sid:sid, name:name, prev:prev }; });
+}
+function srNewKey(){ return 's' + srNow().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+function srNewSeg(){ return { in: srNow(), out: null, why: null, lim: srWindowMs(srToday(), (srCfg && srCfg.end) || '13:10') }; }
+async function srDo(kind, sid, name){
+  if(srBusy) return; srBusy = true;
+  try{
+    const x = srState(sid); const ch = {}; let msg = '';
+    if(kind === 'in' || kind === 'back'){ ch[srNewKey()] = srNewSeg(); msg = name + '님 ' + (kind === 'in' ? '입실' : '복귀') + ' ✓'; }
+    else if(kind === 'away' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'away', lim:g.lim }; msg = name + '님 외출'; }
+    else if(kind === 'out' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'out', lim:g.lim }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs.map(function(q){ return q.k === g.k ? { in:g.in, out:srNow(), lim:g.lim } : q; })) + '분 공부'; }
+    else if(kind === 'out' && x.st === 'away'){ const g = x.seg; ch[g.k] = { in:g.in, out:g.out, why:'out', lim:g.lim, xt:srNow() }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs) + '분 공부'; }
+    else return;
+    const u = await srApply(sid, name, ch);
+    srToast(msg, u);
+    if(kind === 'in' || kind === 'back') setTimeout(function(){ const tl = document.querySelector('#srGrid .sr-tile[data-id="' + sid + '"]'); if(tl) attBurst(tl); }, 30);
+  }catch(e){ console.error('study room error', e); srToast('저장에 실패했어요. 다시 눌러주세요'); }
+  finally{ srBusy = false; }
+}
+function srOpenSheet(sid, name){
+  const x = srState(sid);
+  srSheetSid = sid;
+  const card = document.getElementById('srSheetCard');
+  let h = '<div class="who">' + escapeHtml(name) + '</div>';
+  if(x.st === 'in'){
+    h += '<div class="st">' + srHM(x.segs[0].in) + ' 입실 · 공부 중</div><button class="sr-act a" data-act="away">외출</button><button class="sr-act b" data-act="out">퇴실</button>';
+  } else if(x.st === 'away'){
+    h += '<div class="st">외출 중</div><button class="sr-act c" data-act="back">복귀</button><button class="sr-act b" data-act="out">퇴실</button>';
+  } else return;
+  h += '<button class="cancel" data-act="close">닫기</button>';
+  card.innerHTML = h;
+  document.getElementById('srSheet').classList.add('open');
+}
+function srCloseSheet(){ document.getElementById('srSheet').classList.remove('open'); srSheetSid = null; }
+document.getElementById('srGrid').addEventListener('click', function(e){
+  let t = e.target; while(t && t !== this && !(t.classList && t.classList.contains('sr-tile'))) t = t.parentNode;
+  if(!t || t === this) return;
+  const sid = t.getAttribute('data-id'), name = t.getAttribute('data-name'), x = srState(sid);
+  if(x.st === 'none' || x.st === 'out') srDo('in', sid, name); else srOpenSheet(sid, name);
+});
+document.getElementById('srSheet').addEventListener('click', function(e){
+  if(e.target === this){ srCloseSheet(); return; }
+  const a = e.target.getAttribute && e.target.getAttribute('data-act'); if(!a) return;
+  const sid = srSheetSid, st = sid ? null : null;
+  if(a === 'close'){ srCloseSheet(); return; }
+  const nm = (srRoster.filter(function(s){ return s.id === sid; })[0] || {}).name || '';
+  srCloseSheet();
+  if(sid) srDo(a, sid, nm);
+});
+document.getElementById('srUndoBtn').addEventListener('click', async function(){
+  const u = srUndo; if(!u) return; srUndo = null;
+  document.getElementById('srToast').style.display = 'none';
+  const base = db.ref('studyRoom/' + srToday() + '/' + u.sid + '/segs');
+  await Promise.all(Object.keys(u.prev).map(function(k){ return u.prev[k] ? base.child(k).set(u.prev[k]) : base.child(k).remove(); }));
+});
+async function srOnStart(){
+  srCloseOthers();
+  srApplyLock();
+  try{ srRoster = await getRosterList(); }catch(e){ srRoster = []; }
+  srData = {};
+  srLoadPrior();
+  if(srRef) srRef.off();
+  srRef = db.ref('studyRoom/' + srToday());
+  srRef.on('value', function(snap){ srData = snap.val() || {}; if(srActive) srRender(); });
+  srRender();
+}
+function srOnEnd(){
+  if(srRef){ srRef.off(); srRef = null; }
+  srCloseSheet();
+  document.getElementById('srToast').style.display = 'none';
+  srApplyLock();
+}
+function srTick(){
+  const was = srActive; srActive = srIsActive();
+  if(srActive !== was){ if(srActive) srOnStart(); else srOnEnd(); }
+  else if(srActive){ srUpdateHead(); if(Date.now() - srLastRender > 30000) srRender(); }
+}
+function srAttach(){
+  db.ref('.info/serverTimeOffset').on('value', function(snap){ srOffset = snap.val() || 0; });
+  db.ref('config/studyRoom').on('value', function(snap){ srCfg = snap.val(); srTick(); });
+  setInterval(srTick, 1000);
 }
 
 let db;
@@ -1934,6 +2261,41 @@ function imgAttachListener(){
   });
 }
 
+/* ---------- 분단별 공부 시간 결과 (config/studyGroups = {학생id: 분단번호}, config/studyGroupShow = 학생에게 보이기) ---------- */
+let grpMap = {}, grpShow = false;
+const grpOverlay = document.getElementById('grpOverlay');
+function updateGroupIcon(){
+  const on = !!(grpShow && Object.keys(grpMap).length && openPanelType === 'closing');
+  document.getElementById('groupIconBtn').style.display = on ? 'flex' : 'none';
+}
+async function grpOpen(){
+  const today = srToday();
+  document.getElementById('grpSub').textContent = '오늘(' + today.slice(5).replace('-', '/') + ') 1인당 평균 시간 순';
+  document.getElementById('grpList').innerHTML = '<p class="grp-in">불러오는 중...</p>';
+  grpOverlay.classList.add('open');
+  let roster = [], day = {};
+  try{ roster = await getRosterList(); day = (await db.ref('studyRoom/' + today).once('value')).val() || {}; }catch(e){}
+  const groups = {};
+  roster.forEach(function(s){
+    const g = grpMap[s.id]; if(!g) return;
+    const o = groups[g] || (groups[g] = { n:g, size:0, joined:0, total:0 });
+    o.size++;
+    const e = day[s.id];
+    if(e && !e.void && e.segs){ const m = srStudyMin(srSegsOfEntry(e)); o.total += m; if(m > 0) o.joined++; }
+  });
+  const arr = Object.keys(groups).map(function(k){ const o = groups[k]; o.avg = o.size ? o.total / o.size : 0; return o; }).sort(function(a,b){ return b.avg - a.avg || a.n - b.n; });
+  document.getElementById('grpList').innerHTML = arr.length ? arr.map(function(o, i){
+    return '<div class="grp-row' + (i < 3 ? ' r' + (i + 1) : '') + '"><div class="grp-no">' + (i + 1) + '</div><div class="grp-nm">' + o.n + '분단</div><div class="grp-r"><div class="grp-av">1인당 ' + srDur(Math.round(o.avg)) + '</div><div class="grp-in">합계 ' + srDur(o.total) + ' · ' + o.joined + '/' + o.size + '명</div></div></div>';
+  }).join('') : '<p class="grp-in">아직 기록이 없어요.</p>';
+}
+document.getElementById('groupIconBtn').addEventListener('click', grpOpen);
+document.getElementById('closeGrpOverlay').addEventListener('click', function(){ grpOverlay.classList.remove('open'); });
+grpOverlay.addEventListener('click', function(e){ if(e.target === grpOverlay) grpOverlay.classList.remove('open'); });
+function grpAttachListener(){
+  db.ref('config/studyGroups').on('value', function(snap){ grpMap = snap.val() || {}; updateGroupIcon(); });
+  db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); updateGroupIcon(); if(!grpShow) grpOverlay.classList.remove('open'); });
+}
+
 /* ---------- 협동 퍼즐 (진짜 퍼즐 모양 조각을 끌어다 판에 놓고, 이름을 눌러 기회를 쓰며 확정) ----------
    config/puzzle = { id, rows, cols, open, base, att, quiz, points }
    puzzleImg/{id} = dataURL, puzzleBoard/{id}/{칸번호} = {by,name,at} (칸번호 = 조각번호 = 맞는 자리)
@@ -2726,6 +3088,7 @@ function updateGameIcon(){
   updateVoteIcon();
   updateImgIcon();
   updatePuzzleIcon();
+  updateGroupIcon();
 }
 function gameShowStep(name){
   document.getElementById('gameStepPick').style.display = name === 'pick' ? 'block' : 'none';
@@ -2972,6 +3335,7 @@ function attachRealtimeListeners(){
   svAttachListener();
   vtAttachListener();
   imgAttachListener();
+  grpAttachListener();
   pzAttachListener();
   // 관리자 '모든 화면 새로고침' : config/reloadToken 이 처음 읽은 값과 달라지면, 아무것도 조작 중이 아닐 때 새로고침
   (function(){
@@ -3022,6 +3386,7 @@ function attachRealtimeListeners(){
     function curScreen(){
       function op(id){ const e = document.getElementById(id); return !!(e && e.classList.contains('open')); }
       if(document.getElementById('suspendOverlay').style.display === 'flex') return '일시정지';
+      if(document.getElementById('studyOverlay').style.display === 'block') return '독서실';
       if(op('classAlertOverlay')) return '교실 알림';
       if(op('gameOverlay')) return '펭귄 게임';
       if(op('puzzleOverlay')) return '퍼즐';
@@ -3058,10 +3423,10 @@ if(initFirebase()){
   // 화면을 잠금 화면으로 덮어씀. 데이터는 전혀 건드리지 않고 화면만 가리는 방식이라, 나중에 꺼면
   // 모든 기록/설정이 그대로 원래대로 돌아옴.
   db.ref('config/dashboardSuspended').on('value', (snap)=>{
-    const suspended = !!snap.val();
-    document.getElementById('suspendOverlay').style.display = suspended ? 'flex' : 'none';
-    document.getElementById('app').style.display = suspended ? 'none' : '';
+    dashSuspended = !!snap.val();
+    srApplyLock();
   });
+  srAttach();   // 독서실 모드 (일시 정지와 같은 방식으로 화면을 덮음)
   attachClassAlertListener(); // 일시 정지 중에도 알림은 보여야 하므로 다른 로딩과 무관하게 바로 연결
   loadAll().then(()=>{ attachRealtimeListeners(); settleGameRewards(false); });
   setInterval(()=>{ loadMeal({silent:true}); loadQuiz(); }, 5*60*1000);
