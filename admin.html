@@ -3943,13 +3943,12 @@ function srSummary(entry, dateStr){
   if(last){
     const lim = last.lim || srLimA(dateStr);
     if(!last.out) st = now >= lim ? 'auto' : 'in';
-    else if(last.why === 'away') st = now >= lim ? 'auto' : 'away';
-    else st = 'out';
-    if(st === 'out') lastOut = last.xt || last.out; else if(st === 'auto') lastOut = lim;
+    else st = 'away';
+    if(st === 'away') lastOut = last.xt || last.out; else if(st === 'auto') lastOut = lim;
   }
   return { void:!!(entry && entry.void), segs:segs, study:Math.round(study/60000), away:Math.round(away/60000), awayN:awayN, st:st, firstIn: segs.length ? segs[0].in : null, lastOut:lastOut };
 }
-const SR_CHIP = { in:'공부 중', away:'외출 중', out:'퇴실', auto:'자동 퇴실', none:'미입실' };
+const SR_CHIP = { in:'공부 중', away:'퇴실', out:'퇴실', auto:'자동 퇴실', none:'미입실' };
 function srEff(sm){ return sm.void ? 0 : sm.study; }
 function srCurDate(){ return document.getElementById('srDate').value || todayStr(); }
 function srRenderList(){
@@ -3963,7 +3962,7 @@ function srRenderList(){
     else if(srSortA === 'status'){ if(ord[a.sm.st] !== ord[b.sm.st]) return ord[a.sm.st] - ord[b.sm.st]; }
     return a.name.localeCompare(b.name, 'ko');
   });
-  const nRec = rows.filter(function(r){ return r.sm.st !== 'none'; }).length, nIn = rows.filter(function(r){ return r.sm.st === 'in' || r.sm.st === 'away'; }).length;
+  const nRec = rows.filter(function(r){ return r.sm.st !== 'none'; }).length, nIn = rows.filter(function(r){ return r.sm.st === 'in'; }).length;
   document.getElementById('srListHead').textContent = '기록 있는 학생 ' + nRec + '명' + (nIn ? ' · 지금 입실 중 ' + nIn + '명' : '');
   box.innerHTML = rows.length ? rows.map(function(r){ return srRowHtml(r, date); }).join('') : '<p class="hint">등록된 학생이 없어요.</p>';
   if(typeof grRender === 'function') grRender();
@@ -3971,7 +3970,7 @@ function srRenderList(){
 function srRowHtml(r, date){
   const sm = r.sm; let meta = '';
   if(sm.st !== 'none'){
-    meta = srHMA(sm.firstIn) + ' 입실' + (sm.lastOut ? ' · ' + srHMA(sm.lastOut) + ' 퇴실' + (sm.st === 'auto' ? '(자동)' : '') : '') + (sm.awayN ? ' · 외출 ' + sm.awayN + '회 ' + srDur(sm.away) : '');
+    meta = srHMA(sm.firstIn) + ' 입실' + (sm.lastOut ? ' · ' + srHMA(sm.lastOut) + ' 퇴실' + (sm.st === 'auto' ? '(자동)' : '') + (sm.st === 'away' ? '' : '') : '');
   }
   return '<div class="sr-row ' + sm.st + (sm.void ? ' void' : '') + '" data-sid="' + r.id + '"><div class="sr-line"><span class="sr-name">' + escapeHtml(r.name) + '</span><span class="sr-chip ' + sm.st + '">' + SR_CHIP[sm.st] + '</span>' + (sm.void ? '<span class="sr-chip void">무효</span>' : '') +
     (sm.st !== 'none' ? '<span class="sr-time">' + srDur(sm.study) + '</span>' : '<span class="sr-time"></span>') +
@@ -3981,7 +3980,7 @@ function srRowHtml(r, date){
 }
 function srSegRowHtml(g, date){
   const lim = g && g.lim ? g.lim : srLimA(date);
-  return '<div class="sr-seg" data-lim="' + lim + '" data-xt="' + (g && g.xt ? g.xt : '') + '"><input type="time" class="sr-in" value="' + (g ? srHMA(g.in) : (srCfgA.start || '12:30')) + '"><span class="sep">~</span><input type="time" class="sr-out" value="' + (g && g.out ? srHMA(g.out) : '') + '"><select class="sr-why"><option value="out"' + (g && g.why === 'away' ? '' : ' selected') + '>퇴실</option><option value="away"' + (g && g.why === 'away' ? ' selected' : '') + '>외출</option></select><button type="button" class="sr-del" title="이 구간 삭제">✕</button></div>';
+  return '<div class="sr-seg" data-lim="' + lim + '" data-xt="' + (g && g.xt ? g.xt : '') + '"><input type="time" class="sr-in" value="' + (g ? srHMA(g.in) : (srCfgA.start || '12:30')) + '"><span class="sep">~</span><input type="time" class="sr-out" value="' + (g && g.out ? srHMA(g.out) : '') + '"><span class="sr-why-lbl" style="font-size:12px; color:var(--muted); font-weight:700;">퇴실</span><input type="hidden" class="sr-why" value="away"><button type="button" class="sr-del" title="이 구간 삭제">✕</button></div>';
 }
 function srOpenEdit(sid){
   srEditSid = sid;
@@ -3991,7 +3990,7 @@ function srOpenEdit(sid){
   const row = document.querySelector('#srList .sr-row[data-sid="' + sid + '"]'); if(!row) return;
   const segs = srSegsA(srDataA[sid]);
   const box = document.createElement('div'); box.className = 'sr-editbox';
-  box.innerHTML = '<div class="hint" style="margin:0 0 8px;">끝 시각을 비우면 아직 공부 중(종료 시각까지 계산)이에요. 구간과 구간 사이는 외출 시간으로 빠져요.</div><div class="sr-segs">' + segs.map(function(g){ return srSegRowHtml(g, date); }).join('') + '</div>' +
+  box.innerHTML = '<div class="hint" style="margin:0 0 8px;">끝 시각을 비우면 아직 공부 중(종료 시각까지 계산)이에요. 구간과 구간 사이는 퇴실해 있던 시간이라 공부 시간에서 빠져요(멈췄다가 이어서 셈).</div><div class="sr-segs">' + segs.map(function(g){ return srSegRowHtml(g, date); }).join('') + '</div>' +
     '<button type="button" class="btn" data-sradd>+ 구간 추가</button><button type="button" class="btn" data-srsave>저장</button><button type="button" class="btn danger" data-srclear>이 날 기록 삭제</button><button type="button" class="btn" data-srcancel>닫기</button><span class="msg" id="srEditMsg"></span>';
   row.appendChild(box);
 }

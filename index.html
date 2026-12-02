@@ -1028,7 +1028,7 @@ function pointsToHearts(points){
 
 // ================= 독서실 모드 =================
 // 설정 config/studyRoom {enabled, from, to, start, end, offDate}. 시작~종료 시각 동안 대시보드 전체를 독서실 화면으로 덮음.
-// 기록 studyRoom/{날짜}/{학생id} = { name, segs:{ 키:{ in, out|null, why:'away'|'out'|null, lim, xt } } }
+// 기록 studyRoom/{날짜}/{학생id} = { name, segs:{ 키:{ in, out|null, why:'out'|null, lim, xt } } }  (예전 기록의 why:'away'는 퇴실과 똑같이 취급)
 //   - 공부 구간(seg)을 쌓는 방식: 입실=새 구간 시작, 외출=구간 종료(why:'away'), 복귀=새 구간, 퇴실=구간 종료(why:'out')
 //   - 공부 시간 = 구간 길이의 합(외출한 시간은 자동으로 빠짐). 퇴실을 안 눌렀으면 lim(종료 시각)까지로 계산
 let dashSuspended = false;
@@ -1061,8 +1061,7 @@ function srState(sid){
   const s = srSegs(sid); if(!s.length) return { st:'none', segs:s };
   const l = s[s.length - 1];
   if(!l.out) return { st:'in', seg:l, segs:s };
-  if(l.why === 'away') return { st:'away', seg:l, segs:s };
-  return { st:'out', seg:l, segs:s };
+  return { st:'away', seg:l, segs:s };   // 퇴실(= 예전 외출): 나가 있는 동안 시간이 멈추고, 복귀하면 이어서 셈
 }
 function srStudyMin(segs){
   let ms = 0; const now = srNow();
@@ -1111,7 +1110,7 @@ function srUpdateHead(){
   const ins = []; srRoster.forEach(function(s){ if(srIsVoid(s.id)) return; const x = srState(s.id); if(x.st === 'in') ins.push({ n:s.name, t:x.segs[0].in }); });
   ins.sort(function(a,b){ return a.t - b.t; });
   document.getElementById('srWho').innerHTML = ins.map(function(o){ return '<span>' + escapeHtml(o.n) + '</span>'; }).join('');
-  document.getElementById('srChips').innerHTML = '<span class="in">공부 중 ' + nIn + '</span>' + (nAway ? '<span class="away">외출 ' + nAway + '</span>' : '') + (nOut ? '<span class="out">퇴실 ' + nOut + '</span>' : '');
+  document.getElementById('srChips').innerHTML = '<span class="in">공부 중 ' + nIn + '</span>' + (nAway ? '<span class="away">퇴실 ' + nAway + '</span>' : '') + (nOut ? '<span class="out">퇴실 ' + nOut + '</span>' : '');
 }
 function srIsVoid(sid){ return !!(srData[sid] && srData[sid].void); }
 function srRender(){
@@ -1120,7 +1119,7 @@ function srRender(){
   grid.innerHTML = srRoster.map(function(s){
     const x = srState(s.id), vd = srIsVoid(s.id) && x.st !== 'none', td = (x.st === 'none' || vd) ? 0 : srStudyMin(x.segs), tot = (srPrior[s.id] || 0) + td;
     let t = '';
-    if(vd) t = '무효'; else if(x.st === 'in') t = '오늘 ' + srDur(td); else if(x.st === 'away') t = '외출 중 · ' + srDur(td); else if(x.st === 'out') t = '퇴실 · ' + srDur(td);
+    if(vd) t = '무효'; else if(x.st === 'in') t = '오늘 ' + srDur(td); else if(x.st === 'away') t = '퇴실 중 · ' + srDur(td); else if(x.st === 'out') t = '퇴실 · ' + srDur(td);
     const ns = Math.floor(tot / 60); let stars = '';
     if(ns <= 4){ for(let k = 0; k < ns; k++) stars += SR_STAR; } else stars = SR_STAR + '<b>\u00d7' + ns + '</b>';
     return '<div class="sr-tile ' + (vd ? 'void' : (x.st === 'none' ? 'none' : x.st)) + '" data-id="' + s.id + '" data-name="' + escapeHtml(s.name) + '"><div class="stars">' + stars + '</div><div class="n">' + escapeHtml(s.name) + '</div><div class="t">' + t + '</div><div class="tot">' + (tot > 0 ? '누적 ' + srDur(tot) : '') + '</div></div>';
@@ -1154,7 +1153,7 @@ async function srDo(kind, sid, name){
   try{
     const x = srState(sid); const ch = {}; let msg = '';
     if(kind === 'in' || kind === 'back'){ ch[srNewKey()] = srNewSeg(); msg = name + '님 ' + (kind === 'in' ? '입실' : '복귀') + ' ✓'; }
-    else if(kind === 'away' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'away', lim:g.lim }; msg = name + '님 외출'; }
+    else if(kind === 'away' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'away', lim:g.lim }; msg = name + '님 퇴실'; }
     else if(kind === 'out' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'out', lim:g.lim }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs.map(function(q){ return q.k === g.k ? { in:g.in, out:srNow(), lim:g.lim } : q; })) + '분 공부'; }
     else if(kind === 'out' && x.st === 'away'){ const g = x.seg; ch[g.k] = { in:g.in, out:g.out, why:'out', lim:g.lim, xt:srNow() }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs) + '분 공부'; }
     else return;
@@ -1170,9 +1169,9 @@ function srOpenSheet(sid, name){
   const card = document.getElementById('srSheetCard');
   let h = '<div class="who">' + escapeHtml(name) + '</div>';
   if(x.st === 'in'){
-    h += '<div class="st">' + srHM(x.segs[0].in) + ' 입실 · 공부 중</div><button class="sr-act a" data-act="away">외출</button><button class="sr-act b" data-act="out">퇴실</button>';
+    h += '<div class="st">' + srHM(x.segs[0].in) + ' 입실 · 공부 중</div><button class="sr-act a" data-act="away">퇴실</button>';
   } else if(x.st === 'away'){
-    h += '<div class="st">외출 중</div><button class="sr-act c" data-act="back">복귀</button><button class="sr-act b" data-act="out">퇴실</button>';
+    h += '<div class="st">퇴실 중 · 나간 동안은 시간이 멈춰요</div><button class="sr-act c" data-act="back">복귀</button>';
   } else return;
   h += '<button class="cancel" data-act="close">닫기</button>';
   card.innerHTML = h;
