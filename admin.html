@@ -158,6 +158,11 @@
   .cal-day .cal-dot.warn{ width:6px; height:6px; background:#ff5d73; }
   .cal-day .cal-dot.skip{ width:6px; height:6px; background:#cfc8d8; }
   .cal-blank{ aspect-ratio:1; }
+  .tm-sec{ font-size:12px; font-weight:800; color:var(--muted); margin:2px 0 6px; }
+  .tm-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin-bottom:10px; }
+  .tm-btn{ border:none; background:none; border-radius:10px; padding:8px 0; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; }
+  .tm-btn:hover{ background:var(--primary-soft); }
+  .tm-btn.sel{ background:var(--primary); color:var(--primary-text); font-weight:900; }
   .field textarea{ min-height:88px; resize:vertical; line-height:1.5; }
   .btn{ background:var(--primary); color:var(--primary-text); border:none; padding:11px 18px; border-radius:11px; font-weight:800; font-size:13.5px; cursor:pointer; margin-right:8px; margin-top:2px; }
   .btn:hover{ background:var(--primary-dark); }
@@ -236,6 +241,18 @@
   .gr-row .nm{ font-weight:800; min-width:64px; }
   .gr-row .av{ margin-left:auto; font-weight:800; font-size:16px; }
   .gr-row .sub{ font-size:12px; color:var(--muted); margin-left:10px; text-align:right; min-width:130px; }
+  .gr-board{ display:flex; flex-wrap:wrap; }
+  .gr-col{ flex:1 1 150px; min-width:150px; box-sizing:border-box; margin:0 8px 10px 0; background:#faf6fd; border-radius:18px; padding:10px 10px 4px; border:2px dashed transparent; }
+  .gr-col.over{ border-color:var(--primary-dark); background:var(--primary-soft); }
+  .gr-col h4{ margin:0 0 8px; font-size:13px; font-weight:800; display:flex; align-items:center; color:var(--text); }
+  .gr-col h4 .n{ margin-left:6px; color:var(--muted); font-weight:700; font-size:12px; }
+  .gr-mv{ margin-left:auto; border:none; background:var(--primary); color:var(--primary-text); font-size:11px; font-weight:800; padding:4px 10px; border-radius:10px; cursor:pointer; white-space:nowrap; }
+  .gr-mv:disabled{ opacity:.35; cursor:default; }
+  .gr-chip{ display:inline-block; margin:0 5px 6px 0; padding:5px 11px; border-radius:14px; background:#fff; border:1.5px solid #eadff3; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; -webkit-user-select:none; user-select:none; }
+  .gr-chip.sel{ background:var(--primary); border-color:var(--primary-dark); color:var(--primary-text); }
+  .gr-tools{ display:flex; align-items:center; margin-bottom:10px; font-size:13px; font-weight:700; color:var(--muted); }
+  .gr-tools button{ border:none; background:var(--primary-soft); color:var(--primary-text); width:26px; height:26px; border-radius:9px; font-size:15px; font-weight:800; cursor:pointer; margin:0 6px; }
+  .gr-tools .clr{ width:auto; padding:0 10px; font-size:12px; margin-left:auto; }
   .gr-set{ display:flex; flex-wrap:wrap; }
   .gr-set label{ width:50%; min-width:170px; box-sizing:border-box; display:flex; align-items:center; padding:5px 8px 5px 0; font-size:14px; font-weight:700; }
   .gr-set label span{ flex:1; }
@@ -888,7 +905,7 @@
           <span class="chev">▾</span>
         </div>
         <div class="collapse-body" id="grSetBody">
-          <p class="hint" style="margin-top:0;">학생마다 분단을 고르면 바로 저장돼요. 결과의 '1인당 평균'은 분단 전체 인원(결석·미입실 포함)으로 나눠요.</p>
+          <p class="hint" style="margin-top:0;">이름을 눌러 여러 명을 고르고 분단 칸의 '여기로'를 누르면 한꺼번에 이동하고 바로 저장돼요. 결과의 '1인당 평균'은 분단 전체 인원(결석·미입실 포함)으로 나눠요.</p>
           <div class="gr-set" id="grSetList"></div>
         </div>
       </div>
@@ -1317,6 +1334,50 @@ function attachCalendarPicker(inputId, opts){
   };
   datePickers[inputId] = controller;
   return controller;
+}
+
+let timePickers = {};
+function attachTimePicker(inputId){
+  const input = document.getElementById(inputId);
+  input.type = 'hidden';
+  const wrap = document.createElement('div');
+  wrap.className = 'cal-wrap';
+  const trigger = document.createElement('button');
+  trigger.type = 'button'; trigger.className = 'cal-trigger';
+  const pop = document.createElement('div');
+  pop.className = 'cal-pop'; pop.style.width = '264px';
+  wrap.appendChild(trigger); wrap.appendChild(pop);
+  input.parentNode.insertBefore(wrap, input.nextSibling);
+  let val = input.value || '12:00';
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function render(){
+    const h = parseInt(val.slice(0,2), 10), m = parseInt(val.slice(3,5), 10);
+    trigger.innerHTML = '<span class="cal-trigger-icon">🕐</span> ' + val;
+    let html = '<div class="tm-sec">시</div><div class="tm-grid">';
+    for(let i = 0; i < 24; i++) html += '<button type="button" class="tm-btn' + (i === h ? ' sel' : '') + '" data-h="' + i + '">' + i + '</button>';
+    html += '</div><div class="tm-sec">분</div><div class="tm-grid">';
+    const mins = []; for(let i = 0; i < 60; i += 5) mins.push(i);
+    if(mins.indexOf(m) < 0){ mins.push(m); mins.sort(function(a,b){ return a-b; }); }
+    mins.forEach(function(i){ html += '<button type="button" class="tm-btn' + (i === m ? ' sel' : '') + '" data-m="' + i + '">' + p2(i) + '</button>'; });
+    html += '</div>';
+    pop.innerHTML = html;
+  }
+  function set(v){ val = v; input.value = v; render(); input.dispatchEvent(new Event('change')); }
+  pop.addEventListener('click', function(e){
+    e.stopPropagation();
+    const b = e.target.closest ? e.target.closest('.tm-btn') : null; if(!b) return;
+    const h = parseInt(val.slice(0,2), 10), m = parseInt(val.slice(3,5), 10);
+    if(b.getAttribute('data-h') !== null) set(p2(parseInt(b.getAttribute('data-h'), 10)) + ':' + p2(m));
+    else { set(p2(h) + ':' + p2(parseInt(b.getAttribute('data-m'), 10))); pop.classList.remove('open'); }
+  });
+  trigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    document.querySelectorAll('.cal-pop.open').forEach(function(p){ if(p !== pop) p.classList.remove('open'); });
+    pop.classList.toggle('open');
+  });
+  document.addEventListener('click', function(e){ if(!wrap.contains(e.target)) pop.classList.remove('open'); });
+  input.value = val; render();
+  timePickers[inputId] = { setValue:function(v){ val = v; input.value = v; render(); } };
 }
 async function getNoticeMarkedDates(year, month){
   const prefix = year+'-'+String(month+1).padStart(2,'0');
@@ -4034,6 +4095,8 @@ async function getSrMarkedDates(year, month){
   return marked;
 }
 attachCalendarPicker('srDate', { markedDatesFn: getSrMarkedDates });
+attachTimePicker('srStart');
+attachTimePicker('srEnd');
 attachCalendarPicker('srFrom');
 attachCalendarPicker('srTo');
 attachCalendarPicker('srSumFrom');
@@ -4072,8 +4135,8 @@ function srShowCfg(){
   const c = srCfgA || {};
   srSetToggle('srEnableToggle', !!c.enabled, '켜짐', '꺼짐');
   srSetToggle('srOffTodayToggle', c.offDate === todayStr(), '켜짐', '꺼짐');
-  document.getElementById('srStart').value = c.start || '12:30';
-  document.getElementById('srEnd').value = c.end || '13:10';
+  timePickers['srStart'].setValue(c.start || '12:30');
+  timePickers['srEnd'].setValue(c.end || '13:10');
   const t0 = todayStr(), t14 = todayStr(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 14));
   const f = c.from || t0, to = c.to || t14;
   if(datePickers['srFrom']) datePickers['srFrom'].setValue(f);
@@ -4135,27 +4198,67 @@ function grRender(){
     return '<div class="gr-row"><span class="no">' + (i+1) + '</span><span class="nm">' + o.n + '분단</span><span class="av">1인당 ' + srDur(Math.round(o.avg)) + '</span><span class="sub">합계 ' + srDur(o.total) + '<br>공부한 ' + o.joined + '명 / 전체 ' + o.size + '명</span></div>';
   }).join('') : '<p class="hint">분단을 지정하면 결과가 나와요. (아래 \'분단 설정\'에서 지정)</p>';
 }
+let grCountA = 4, grSel = {};
+function grCols(){ let mx = 0; Object.keys(grMapA).forEach(function(k){ mx = Math.max(mx, parseInt(grMapA[k], 10) || 0); }); return Math.max(grCountA, mx, 1); }
 function grRenderSet(){
   const box = document.getElementById('grSetList'); if(!box) return;
-  const opts = '<option value="">미지정</option>' + [1,2,3,4,5,6,7,8,9,10].map(function(n){ return '<option value="' + n + '">' + n + '분단</option>'; }).join('');
-  box.innerHTML = srRosterA.map(function(s){ return '<label><span>' + escapeHtml(s.name) + '</span><select data-grsid="' + s.id + '">' + opts + '</select></label>'; }).join('');
-  box.querySelectorAll('select').forEach(function(sel){ sel.value = grMapA[sel.getAttribute('data-grsid')] || ''; });
-  const n = srRosterA.filter(function(s){ return grMapA[s.id]; }).length;
-  document.getElementById('grSetSub').textContent = n + '/' + srRosterA.length + '명 지정';
+  const n = grCols(), nSel = Object.keys(grSel).length;
+  let html = '<div class="gr-tools">분단 수<button type="button" data-grcnt="-1">−</button><b style="color:var(--text);">' + n + '</b><button type="button" data-grcnt="1">+</button>' +
+    '<span style="margin-left:10px;">이름을 눌러 고른 뒤 분단의 \'여기로\' 버튼을 눌러요 (PC는 끌어다 놓기도 돼요)</span>' + (nSel ? '<button type="button" class="clr" data-grclr="1">선택 해제 (' + nSel + ')</button>' : '') + '</div><div class="gr-board">';
+  const cols = [];
+  for(let g = 0; g <= n; g++) cols.push(g);
+  cols.forEach(function(g){
+    const mem = srRosterA.filter(function(s){ return (parseInt(grMapA[s.id], 10) || 0) === g; });
+    html += '<div class="gr-col" data-grcol="' + g + '"><h4>' + (g ? g + '분단' : '미지정') + '<span class="n">' + mem.length + '명</span><button type="button" class="gr-mv" data-grmv="' + g + '"' + (nSel ? '' : ' disabled') + '>여기로' + (nSel ? ' ' + nSel : '') + '</button></h4>' +
+      mem.map(function(s){ return '<span class="gr-chip' + (grSel[s.id] ? ' sel' : '') + '" draggable="true" data-grsid="' + s.id + '">' + escapeHtml(s.name) + '</span>'; }).join('') + '</div>';
+  });
+  box.innerHTML = html + '</div>';
+  const cnt = srRosterA.filter(function(s){ return grMapA[s.id]; }).length;
+  document.getElementById('grSetSub').textContent = cnt + '/' + srRosterA.length + '명 지정';
+}
+function grMove(sids, g){
+  const up = {}; sids.forEach(function(id){ up[id] = g ? g : null; });
+  grSel = {};
+  db.ref('config/studyGroups').update(up);
 }
 document.getElementById('grSetHeader').addEventListener('click', function(){
   document.getElementById('grSetBody').classList.toggle('open');
   this.classList.toggle('open');
 });
-document.getElementById('grSetList').addEventListener('change', function(e){
-  const sel = e.target; const sid = sel.getAttribute('data-grsid'); if(!sid) return;
-  db.ref('config/studyGroups/' + sid).set(sel.value ? parseInt(sel.value, 10) : null);
-});
+(function(){
+  const box = document.getElementById('grSetList');
+  box.addEventListener('click', function(e){
+    const t = e.target;
+    const cnt = t.getAttribute && t.getAttribute('data-grcnt');
+    if(cnt){ const nv = Math.max(1, Math.min(10, grCols() + parseInt(cnt, 10))); if(nv < grCols() - 0 && parseInt(cnt, 10) < 0){ const mx = Math.max.apply(null, [0].concat(Object.keys(grMapA).map(function(k){ return parseInt(grMapA[k], 10) || 0; }))); if(nv < mx){ alert(mx + '분단에 학생이 있어서 줄일 수 없어요.'); return; } } db.ref('config/studyGroupCount').set(nv); return; }
+    if(t.getAttribute && t.getAttribute('data-grclr')){ grSel = {}; grRenderSet(); return; }
+    const mv = t.getAttribute && t.getAttribute('data-grmv');
+    if(mv !== null && mv !== undefined){ const ids = Object.keys(grSel); if(ids.length) grMove(ids, parseInt(mv, 10)); return; }
+    const sid = t.getAttribute && t.getAttribute('data-grsid');
+    if(sid){ if(grSel[sid]) delete grSel[sid]; else grSel[sid] = true; grRenderSet(); }
+  });
+  let dragIds = null;
+  box.addEventListener('dragstart', function(e){
+    const sid = e.target.getAttribute && e.target.getAttribute('data-grsid'); if(!sid) return;
+    dragIds = grSel[sid] ? Object.keys(grSel) : [sid];
+    try{ e.dataTransfer.setData('text/plain', sid); e.dataTransfer.effectAllowed = 'move'; }catch(x){}
+  });
+  box.addEventListener('dragover', function(e){
+    const c = e.target.closest ? e.target.closest('.gr-col') : null; if(!c || !dragIds) return;
+    e.preventDefault(); box.querySelectorAll('.gr-col.over').forEach(function(o){ if(o !== c) o.classList.remove('over'); }); c.classList.add('over');
+  });
+  box.addEventListener('drop', function(e){
+    const c = e.target.closest ? e.target.closest('.gr-col') : null; if(!c || !dragIds) return;
+    e.preventDefault(); const ids = dragIds; dragIds = null; grMove(ids, parseInt(c.getAttribute('data-grcol'), 10));
+  });
+  box.addEventListener('dragend', function(){ dragIds = null; box.querySelectorAll('.gr-col.over').forEach(function(o){ o.classList.remove('over'); }); });
+})();
 document.getElementById('grShowToggle').addEventListener('click', function(){
   db.ref('config/studyGroupShow').set(!grShowA);
 });
 function grAttach(){
   db.ref('config/studyGroups').on('value', function(snap){ grMapA = snap.val() || {}; grRenderSet(); grRender(); });
+  db.ref('config/studyGroupCount').on('value', function(snap){ grCountA = parseInt(snap.val(), 10) || 4; grRenderSet(); });
   db.ref('config/studyGroupShow').on('value', function(snap){
     grShowA = !!snap.val();
     const b = document.getElementById('grShowToggle'); b.textContent = grShowA ? '켜짐' : '꺼짐'; b.className = 'publish-btn ' + (grShowA ? 'on' : 'off');
