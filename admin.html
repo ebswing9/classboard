@@ -237,6 +237,13 @@
   .sr-chip.void{ background:#ffd9e8; color:#c2487f; }
   .gr-row{ display:flex; align-items:center; padding:10px 0; border-bottom:1px solid #f3ecf6; }
   .gr-row:last-child{ border-bottom:none; }
+  #grResult{ position:relative; }
+  .gr-row.race{ position:absolute; left:0; right:0; height:56px; box-sizing:border-box; border-bottom:none; padding:6px 0; -webkit-transition:-webkit-transform .8s ease; transition:transform .8s ease; }
+  .gr-row.race .mid{ flex:1 1 auto; min-width:0; }
+  .gr-row.race .l1{ display:flex; align-items:baseline; }
+  .gr-row.race .track{ height:12px; margin-top:5px; border-radius:7px; background:#f3ecf6; overflow:hidden; }
+  .gr-row.race .fill{ height:100%; width:0; border-radius:7px; background:#d9cff0; transition:width 1.1s cubic-bezier(.2,.7,.2,1), background-color .5s ease; }
+  .gr-row.race.r1 .fill{ background:#8fc3f0; } .gr-row.race.r2 .fill{ background:#ffd24d; } .gr-row.race.r3 .fill{ background:#ff9fc2; }
   .gr-row .no{ width:26px; font-weight:800; color:var(--primary-text); }
   .gr-row .nm{ font-weight:800; min-width:64px; }
   .gr-row .av{ margin-left:auto; font-weight:800; font-size:16px; }
@@ -4271,9 +4278,25 @@ function grRender(){
     o.size++; o.total += eff; if(sm.st !== 'none' && !sm.void) o.joined++;
   });
   const arr = Object.keys(groups).map(function(k){ const o = groups[k]; o.avg = o.size ? o.total / o.size : 0; return o; }).sort(function(a,b){ return b.avg - a.avg || a.n - b.n; });
-  document.getElementById('grResult').innerHTML = arr.length ? arr.map(function(o, i){
-    return '<div class="gr-row"><span class="no">' + (i+1) + '</span><span class="nm">' + o.n + '분단</span><span class="av">1인당 ' + srDur(Math.round(o.avg)) + '</span><span class="sub">합계 ' + srDur(o.total) + '<br>공부한 ' + o.joined + '명 / 전체 ' + o.size + '명</span></div>';
-  }).join('') : '<p class="hint">분단을 지정하면 결과가 나와요. (아래 \'분단 설정\'에서 지정)</p>';
+  const box = document.getElementById('grResult'), RH = 58;
+  if(!arr.length){ box.style.height = ''; box.innerHTML = '<p class="hint">분단을 지정하면 결과가 나와요. (아래 \'분단 설정\'에서 지정)</p>'; return; }
+  const mx = Math.max.apply(null, arr.map(function(o){ return o.avg; }));
+  if(box.getAttribute('data-n') !== String(arr.length) || box.getAttribute('data-d') !== date || !box.querySelector('.race')){
+    box.setAttribute('data-n', arr.length); box.setAttribute('data-d', date);
+    box.innerHTML = arr.map(function(o){ return '<div class="gr-row race" data-g="' + o.n + '"><span class="no"></span><div class="mid"><div class="l1"><span class="nm">' + o.n + '분단</span><span class="av"></span></div><div class="track"><div class="fill"></div></div></div><span class="sub"></span></div>'; }).join('');
+    Array.prototype.forEach.call(box.children, function(r, k){ r.style.transform = 'translateY(' + (k * RH) + 'px)'; });
+    void box.offsetWidth;
+  }
+  box.style.height = (arr.length * RH) + 'px';
+  arr.forEach(function(o, k){
+    const r = box.querySelector('[data-g="' + o.n + '"]'); if(!r) return;
+    r.className = 'gr-row race' + (k < 3 ? ' r' + (k + 1) : '');
+    r.style.transform = 'translateY(' + (k * RH) + 'px)';
+    r.querySelector('.no').textContent = k + 1;
+    r.querySelector('.av').textContent = '1인당 ' + srDur(Math.round(o.avg));
+    r.querySelector('.sub').innerHTML = '합계 ' + srDur(o.total) + '<br>공부한 ' + o.joined + '명 / 전체 ' + o.size + '명';
+    r.querySelector('.fill').style.width = (mx > 0 ? Math.max(o.avg > 0 ? 3 : 0, o.avg / mx * 100) : 0) + '%';
+  });
 }
 let grCountA = 4, grSel = {};
 function grCols(){ let mx = 0; Object.keys(grMapA).forEach(function(k){ mx = Math.max(mx, parseInt(grMapA[k], 10) || 0); }); return Math.max(grCountA, mx, 1); }

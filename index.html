@@ -307,6 +307,14 @@
   #grpOverlay .grp-r{ margin-left:auto; text-align:right; }
   #grpOverlay .grp-av{ font-weight:800; font-size:20px; color:var(--text); }
   #grpOverlay .grp-in{ font-size:12px; font-weight:700; color:var(--muted); margin-top:2px; }
+  #grpOverlay #grpList{ position:relative; }
+  #grpOverlay .grp-row.race{ position:absolute; left:0; right:0; margin:0; height:78px; box-sizing:border-box; -webkit-transition:-webkit-transform .8s ease; transition:transform .8s ease, background-color .5s ease; }
+  #grpOverlay .grp-mid{ -webkit-flex:1 1 auto; flex:1 1 auto; min-width:0; }
+  #grpOverlay .grp-l1{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:baseline; align-items:baseline; -webkit-justify-content:space-between; justify-content:space-between; }
+  #grpOverlay .grp-track{ height:14px; margin:6px 0 4px; border-radius:8px; background:rgba(255,255,255,.85); overflow:hidden; }
+  #grpOverlay .grp-fill{ height:100%; width:0; border-radius:8px; background:#d9cff0; -webkit-transition:width 1.1s cubic-bezier(.2,.7,.2,1); transition:width 1.1s cubic-bezier(.2,.7,.2,1), background-color .5s ease; }
+  #grpOverlay .grp-row.r1 .grp-fill{ background:#8fc3f0; } #grpOverlay .grp-row.r2 .grp-fill{ background:#ffd24d; } #grpOverlay .grp-row.r3 .grp-fill{ background:#ff9fc2; }
+
   #imgOverlay{ position:fixed; top:0; right:0; bottom:0; left:0; z-index:300; background:rgba(74,68,88,0.55); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #imgOverlay.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
   .img-box{ position:relative; background:#fffafc; border-radius:28px; padding:26px 22px 18px; box-shadow:0 18px 46px rgba(74,68,88,0.32), 0 0 0 6px rgba(255,255,255,0.55); max-width:96vw; text-align:center; }
@@ -1143,6 +1151,7 @@ function srFit(force){
   let s = 1;
   for(; s >= 0.5; s = Math.round((s - 0.05) * 100) / 100){
     const cols = Math.min(8, Math.floor(6 / s + 0.0001)), tw = Math.floor((100 / cols - 1.3) * 100) / 100;
+    const fn = f(base.n, s, 13), ft = f(base.t, s, 10), fo = f(base.tot, s, 9.5), mt = f(5, s, 2), ch = Math.ceil(fn * 1.2 + mt + ft * 1.2 + 2 + fo * 1.2), th = Math.max(f(base.tileH, s, 56), ch + 12), pt = Math.max(4, Math.round((th - ch) / 2));
     st.textContent = '#studyOverlay .sr-wrap{ padding:' + f(22, s, 10) + 'px !important; }'
       + '#studyOverlay .sr-top{ padding:' + f(20, s, 8) + 'px ' + f(30, s, 16) + 'px !important; margin-bottom:' + f(18, s, 8) + 'px !important; }'
       + '#studyOverlay .sr-h{ font-size:' + f(base.h, s, 18) + 'px !important; padding:' + f(13, s, 5) + 'px ' + f(32, s, 14) + 'px ' + f(13, s, 5) + 'px ' + f(26, s, 12) + 'px !important; }'
@@ -1153,10 +1162,10 @@ function srFit(force){
       + '#studyOverlay .sr-who span{ font-size:' + f(base.who, s, 12) + 'px !important; padding:' + f(5, s, 2) + 'px ' + f(14, s, 9) + 'px !important; margin-top:' + f(3, s, 1) + 'px !important; margin-bottom:' + f(3, s, 1) + 'px !important; }'
       + '#studyOverlay .sr-chips{ margin-top:' + f(10, s, 4) + 'px !important; }'
       + '#studyOverlay .sr-main{ padding:' + f(24, s, 10) + 'px ' + f(22, s, 10) + 'px !important; }'
-      + '.sr-tile{ width:' + tw + '% !important; height:' + f(base.tileH, s, 56) + 'px !important; padding-top:' + f(30, s, 16) + 'px !important; border-radius:' + f(22, s, 14) + 'px !important; }'
-      + '.sr-tile .n{ font-size:' + f(base.n, s, 13) + 'px !important; }'
-      + '.sr-tile .t{ font-size:' + f(base.t, s, 10) + 'px !important; margin-top:' + f(5, s, 2) + 'px !important; }'
-      + '.sr-tile .tot{ font-size:' + f(base.tot, s, 9.5) + 'px !important; }';
+      + '.sr-tile{ width:' + tw + '% !important; height:' + th + 'px !important; padding-top:' + pt + 'px !important; border-radius:' + f(22, s, 14) + 'px !important; }'
+      + '.sr-tile .n{ font-size:' + fn + 'px !important; }'
+      + '.sr-tile .t{ font-size:' + ft + 'px !important; margin-top:' + mt + 'px !important; }'
+      + '.sr-tile .tot{ font-size:' + fo + 'px !important; }';
     if(ov.scrollHeight <= ov.clientHeight + 1) break;
   }
 }
@@ -1193,7 +1202,7 @@ function srApply(sid, name, changes){
   });
   const jobs = Object.keys(changes).map(function(k){ const r = base.child('segs').child(k); return changes[k] === null ? r.remove() : r.set(changes[k]); });
   jobs.push(base.child('name').set(name));
-  return Promise.all(jobs).then(function(){ return { sid:sid, name:name, prev:prev }; });
+  return { sid:sid, name:name, prev:prev, done:Promise.all(jobs) };
 }
 function srNewKey(){ return 's' + srNow().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
 function srNewSeg(){ return { in: srNow(), out: null, why: null, lim: srWin().t1 }; }
@@ -1206,9 +1215,10 @@ async function srDo(kind, sid, name){
     else if(kind === 'out' && x.st === 'in'){ const g = x.seg; ch[g.k] = { in:g.in, out:srNow(), why:'out', lim:g.lim }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs.map(function(q){ return q.k === g.k ? { in:g.in, out:srNow(), lim:g.lim } : q; })) + '분 공부'; }
     else if(kind === 'out' && x.st === 'away'){ const g = x.seg; ch[g.k] = { in:g.in, out:g.out, why:'out', lim:g.lim, xt:srNow() }; msg = name + '님 퇴실 · ' + srStudyMin(x.segs) + '분 공부'; }
     else return;
-    const u = await srApply(sid, name, ch);
+    const u = srApply(sid, name, ch);
     srToast(msg, u);
     if(kind === 'in' || kind === 'back') setTimeout(function(){ const tl = document.querySelector('#srGrid .sr-tile[data-id="' + sid + '"]'); if(tl) attBurst(tl); }, 30);
+    u.done.catch(function(e){ console.error('study room error', e); srToast('저장에 실패했어요. 다시 눌러주세요'); });
   }catch(e){ console.error('study room error', e); srToast('저장에 실패했어요. 다시 눌러주세요'); }
   finally{ srBusy = false; }
 }
@@ -2316,32 +2326,64 @@ function updateGroupIcon(){
   const on = !!(grpShow && Object.keys(grpMap).length && openPanelType === 'closing');
   document.getElementById('groupIconBtn').style.display = on ? 'flex' : 'none';
 }
-async function grpOpen(){
-  const today = srToday();
-  document.getElementById('grpSub').textContent = '오늘(' + today.slice(5).replace('-', '/') + ') 1인당 평균 시간 순';
-  document.getElementById('grpList').innerHTML = '<p class="grp-in">불러오는 중...</p>';
-  grpOverlay.classList.add('open');
-  let roster = [], day = {};
-  try{ roster = await getRosterList(); day = (await db.ref('studyRoom/' + today).once('value')).val() || {}; }catch(e){}
+let grpRoster = [], grpDay = {}, grpBuilt = false, grpRef = null, grpTimer = null;
+const GRP_RH = 86;
+function grpCalc(){
   const groups = {};
-  roster.forEach(function(s){
+  grpRoster.forEach(function(s){
     const g = grpMap[s.id]; if(!g) return;
     const o = groups[g] || (groups[g] = { n:g, size:0, joined:0, total:0 });
     o.size++;
-    const e = day[s.id];
+    const e = grpDay[s.id];
     if(e && !e.void && e.segs){ const m = srStudyMin(srSegsOfEntry(e)); o.total += m; if(m > 0) o.joined++; }
   });
-  const arr = Object.keys(groups).map(function(k){ const o = groups[k]; o.avg = o.size ? o.total / o.size : 0; return o; }).sort(function(a,b){ return b.avg - a.avg || a.n - b.n; });
-  document.getElementById('grpList').innerHTML = arr.length ? arr.map(function(o, i){
-    return '<div class="grp-row' + (i < 3 ? ' r' + (i + 1) : '') + '"><div class="grp-no">' + (i + 1) + '</div><div class="grp-nm">' + o.n + '분단</div><div class="grp-r"><div class="grp-av">1인당 ' + srDur(Math.round(o.avg)) + '</div><div class="grp-in">합계 ' + srDur(o.total) + ' · ' + o.joined + '/' + o.size + '명</div></div></div>';
-  }).join('') : '<p class="grp-in">아직 기록이 없어요.</p>';
+  return Object.keys(groups).map(function(k){ const o = groups[k]; o.avg = o.size ? o.total / o.size : 0; return o; }).sort(function(a,b){ return b.avg - a.avg || a.n - b.n; });
+}
+function grpDraw(){
+  const box = document.getElementById('grpList'), arr = grpCalc();
+  if(!arr.length){ box.style.height = ''; box.innerHTML = '<p class="grp-in">아직 기록이 없어요.</p>'; grpBuilt = false; return; }
+  const mx = Math.max.apply(null, arr.map(function(o){ return o.avg; }));
+  if(!grpBuilt || box.children.length !== arr.length){
+    box.innerHTML = arr.map(function(o){ return '<div class="grp-row race" data-g="' + o.n + '"><div class="grp-no"></div><div class="grp-mid"><div class="grp-l1"><span class="grp-nm">' + o.n + '분단</span><span class="grp-av"></span></div><div class="grp-track"><div class="grp-fill"></div></div><div class="grp-in"></div></div></div>'; }).join('');
+    Array.prototype.forEach.call(box.children, function(r, k){ const t = 'translateY(' + (k * GRP_RH) + 'px)'; r.style.webkitTransform = t; r.style.transform = t; });
+    void box.offsetWidth; grpBuilt = true;
+  }
+  box.style.height = (arr.length * GRP_RH) + 'px';
+  arr.forEach(function(o, k){
+    const r = box.querySelector('[data-g="' + o.n + '"]'); if(!r) return;
+    r.className = 'grp-row race' + (k < 3 ? ' r' + (k + 1) : '');
+    const t = 'translateY(' + (k * GRP_RH) + 'px)'; r.style.webkitTransform = t; r.style.transform = t;
+    r.querySelector('.grp-no').textContent = k + 1;
+    r.querySelector('.grp-av').textContent = '1인당 ' + srDur(Math.round(o.avg));
+    r.querySelector('.grp-in').textContent = '합계 ' + srDur(o.total) + ' \u00b7 ' + o.joined + '/' + o.size + '명';
+    r.querySelector('.grp-fill').style.width = (mx > 0 ? Math.max(o.avg > 0 ? 3 : 0, o.avg / mx * 100) : 0) + '%';
+  });
+}
+function grpClose(){
+  grpOverlay.classList.remove('open');
+  if(grpRef){ grpRef.off(); grpRef = null; }
+  if(grpTimer){ clearInterval(grpTimer); grpTimer = null; }
+}
+async function grpOpen(){
+  const today = srToday();
+  document.getElementById('grpSub').textContent = '오늘(' + today.slice(5).replace('-', '/') + ') 1인당 평균 시간 순 · 실시간';
+  document.getElementById('grpList').innerHTML = '<p class="grp-in">불러오는 중...</p>';
+  grpBuilt = false; grpDay = {};
+  grpOverlay.classList.add('open');
+  try{ grpRoster = await getRosterList(); }catch(e){ grpRoster = []; }
+  if(!grpOverlay.classList.contains('open')) return;
+  if(grpRef) grpRef.off();
+  grpRef = db.ref('studyRoom/' + today);
+  grpRef.on('value', function(snap){ grpDay = snap.val() || {}; grpDraw(); });
+  if(grpTimer) clearInterval(grpTimer);
+  grpTimer = setInterval(grpDraw, 20000);
 }
 document.getElementById('groupIconBtn').addEventListener('click', grpOpen);
-document.getElementById('closeGrpOverlay').addEventListener('click', function(){ grpOverlay.classList.remove('open'); });
-grpOverlay.addEventListener('click', function(e){ if(e.target === grpOverlay) grpOverlay.classList.remove('open'); });
+document.getElementById('closeGrpOverlay').addEventListener('click', grpClose);
+grpOverlay.addEventListener('click', function(e){ if(e.target === grpOverlay) grpClose(); });
 function grpAttachListener(){
   db.ref('config/studyGroups').on('value', function(snap){ grpMap = snap.val() || {}; updateGroupIcon(); });
-  db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); updateGroupIcon(); if(!grpShow) grpOverlay.classList.remove('open'); });
+  db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); updateGroupIcon(); if(!grpShow) grpClose(); });
 }
 
 /* ---------- 협동 퍼즐 (진짜 퍼즐 모양 조각을 끌어다 판에 놓고, 이름을 눌러 기회를 쓰며 확정) ----------
