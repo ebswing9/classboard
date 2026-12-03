@@ -877,11 +877,12 @@
         </div>
         <div class="field" style="margin-top:14px;">
           <label>지금 바로 켜기 <span style="font-weight:600; color:var(--muted);">(정해둔 시각과 상관없이 수동으로 운영)</span></label>
-          <div class="tabs" id="srManualTabs" style="max-width:380px;">
+          <div class="tabs" id="srManualTabs" style="max-width:460px;">
             <button class="filter-btn" data-min="30">30분</button>
             <button class="filter-btn" data-min="45">45분</button>
             <button class="filter-btn" data-min="60">60분</button>
             <button class="filter-btn" data-min="90">90분</button>
+            <button class="filter-btn" data-open="1">끌 때까지</button>
           </div>
           <div id="srManualStatus" class="hint" style="margin-top:8px;"></div>
         </div>
@@ -4202,16 +4203,17 @@ function srShowManual(){
   const box = document.getElementById('srManualStatus'); if(!box) return;
   const c = srCfgA || {}, mm = c.manual, on = !!(mm && mm.until && Date.now() < mm.until);
   const hm = function(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
-  box.innerHTML = on ? '<b style="color:var(--primary-text);">수동 운영 중 · ' + hm(mm.until) + '까지</b> <button type="button" class="btn danger" id="srManualStop" style="margin:0 0 0 8px; padding:5px 12px; font-size:12px;">지금 끄기</button>' : '위 버튼을 누르면 지금부터 그 시간 동안 독서실 화면이 켜져요.';
+  box.innerHTML = on ? '<b style="color:var(--primary-text);">수동 운영 중 · ' + (mm.open ? hm(mm.from) + '부터 끌 때까지' : hm(mm.until) + '까지') + '</b> <button type="button" class="btn danger" id="srManualStop" style="margin:0 0 0 8px; padding:5px 12px; font-size:12px;">지금 끄기</button>' : '위 버튼을 누르면 지금부터 독서실 화면이 켜져요. ("끌 때까지"는 지금 끄기를 누르거나 자정이 되면 꺼져요)';
   const ni = document.getElementById('srNotice');
   if(ni && document.activeElement !== ni) ni.value = c.notice || '';
 }
 document.getElementById('srManualTabs').addEventListener('click', async function(e){
-  const b = e.target.closest ? e.target.closest('[data-min]') : null; if(!b) return;
-  const min = parseInt(b.getAttribute('data-min'), 10);
-  if(!confirm('지금부터 ' + min + '분 동안 독서실 모드를 켤까요? 학생 화면이 바로 독서실 화면으로 바뀌어요.')) return;
+  const b = e.target.closest ? e.target.closest('.filter-btn') : null; if(!b) return;
+  const open = !!b.getAttribute('data-open'), min = parseInt(b.getAttribute('data-min'), 10) || 0;
+  if(!confirm(open ? '지금부터 끌 때까지 독서실 모드를 켤까요? 학생 화면이 바로 독서실 화면으로 바뀌고, 직접 끄거나 자정이 되면 꺼져요.' : '지금부터 ' + min + '분 동안 독서실 모드를 켤까요? 학생 화면이 바로 독서실 화면으로 바뀌어요.')) return;
   const off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0, now = Date.now() + off;
-  await db.ref('config/studyRoom/manual').set({ from:now, until:now + min * 60000 });
+  if(open){ const d = new Date(now); const mid = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0).getTime(); await db.ref('config/studyRoom/manual').set({ from:now, until:mid, open:true }); }
+  else await db.ref('config/studyRoom/manual').set({ from:now, until:now + min * 60000 });
 });
 document.getElementById('srManualStatus').addEventListener('click', async function(e){
   if(!(e.target && e.target.id === 'srManualStop')) return;

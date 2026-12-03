@@ -1044,7 +1044,7 @@ function srHM(ms){ const d = new Date(ms); return String(d.getHours()).padStart(
 function srManualOn(){ const c = srCfg, n = srNow(); return !!(c && c.manual && c.manual.until && n >= (c.manual.from || 0) && n < c.manual.until); }
 function srWin(){
   const c = srCfg || {}, d = srToday();
-  if(srManualOn()) return { t0:c.manual.from || 0, t1:c.manual.until, end:srHM(c.manual.until) };
+  if(srManualOn()) return { t0:c.manual.from || 0, t1:c.manual.until, end:srHM(c.manual.until), open:!!c.manual.open, from:srHM(c.manual.from || 0) };
   return { t0:srWindowMs(d, c.start || '12:30'), t1:srWindowMs(d, c.end || '13:10'), end:c.end || '13:10' };
 }
 function srIsActive(){
@@ -1115,7 +1115,8 @@ function srUpdateHead(){
   document.getElementById('srClock').textContent = srHM(n);
   document.getElementById('srDate').textContent = (nd.getMonth() + 1) + '월 ' + nd.getDate() + '일 (' + WD[nd.getDay()] + ')';
   const left = Math.max(0, Math.ceil((t1 - n) / 60000));
-  document.getElementById('srRemTxt').innerHTML = w.end + '까지<b>' + left + '</b>분';
+  document.getElementById('srRemTxt').innerHTML = w.open ? w.from + '부터' : w.end + '까지<b>' + left + '</b>분';
+  document.getElementById('srBarFill').parentNode.style.display = w.open ? 'none' : '';
   document.getElementById('srBarFill').style.width = Math.max(0, Math.min(100, (n - t0) / Math.max(1, t1 - t0) * 100)) + '%';
   let nIn = 0, nAway = 0, nOut = 0;
   srRoster.forEach(function(s){ if(srIsVoid(s.id)) return; const st = srState(s.id).st; if(st === 'in') nIn++; else if(st === 'away') nAway++; else if(st === 'out') nOut++; });
