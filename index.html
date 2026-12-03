@@ -463,9 +463,9 @@
   #studyOverlay .sr-top{ -webkit-flex:0 0 auto; flex:0 0 auto; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-orient:horizontal; -webkit-flex-direction:row; flex-direction:row; -webkit-box-align:center; -webkit-align-items:center; align-items:center; padding:20px 30px; margin-bottom:18px; }
   #studyOverlay .sr-ttl{ -webkit-flex:1 1 0; flex:1 1 0; min-width:0; }
   #studyOverlay .sr-h{ font-family:'MapleStory','Jua',sans-serif; font-size:clamp(24px,2.6vw,38px); font-weight:400; line-height:1.2; }
-  #studyOverlay .sr-trow{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-wrap:wrap; flex-wrap:wrap; -webkit-align-items:baseline; align-items:baseline; }
-  #studyOverlay .sr-d{ margin:0 0 0 14px; font-size:15px; font-weight:700; color:var(--pink-deep); }
-  #studyOverlay .sr-notice{ display:inline-block; margin-top:12px; padding:7px 16px; border-radius:16px; background:#fff3cf; color:#8a6208; font-size:clamp(14px,1.9vh,18px); font-weight:700; line-height:1.45; word-break:keep-all; }
+  #studyOverlay .sr-trow{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-wrap:wrap; flex-wrap:wrap; -webkit-align-items:flex-end; align-items:flex-end; }
+  #studyOverlay .sr-d{ margin:0 0 18px 14px; line-height:1.2; font-size:15px; font-weight:700; color:var(--pink-deep); }
+  #studyOverlay .sr-notice{ display:inline-block; margin:12px 8px 0 0; padding:7px 16px; border-radius:16px; background:#fff3cf; color:#8a6208; font-size:clamp(14px,1.9vh,18px); font-weight:700; line-height:1.45; word-break:keep-all; }
   #studyOverlay .sr-notice:empty{ display:none; }
   #studyOverlay .sr-clockbox{ -webkit-flex:0 0 auto; flex:0 0 auto; padding:0 20px; text-align:center; }
   #srClock{ font-family:'Jua',sans-serif; font-weight:400; font-size:clamp(46px,6vw,96px); line-height:1; color:var(--text); font-variant-numeric:tabular-nums; }
@@ -597,7 +597,7 @@
 <div id="studyOverlay">
   <div class="sr-wrap">
     <div class="card sr-top">
-      <div class="sr-ttl"><div class="sr-trow"><div class="sr-h"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5c3-1.4 6-1.2 9 .8 3-2 6-2.2 9-.8V18c-3-1.4-6-1.2-9 .8-3-2-6-2.2-9-.8z" fill="#ffeaf2" stroke="#e0679a" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.3v11.4" stroke="#e0679a" stroke-width="1.6"/></svg></span>독서실 모드</div><div class="sr-d" id="srDate"></div></div><div class="sr-notice" id="srNotice"></div></div>
+      <div class="sr-ttl"><div class="sr-trow"><div class="sr-h"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5c3-1.4 6-1.2 9 .8 3-2 6-2.2 9-.8V18c-3-1.4-6-1.2-9 .8-3-2-6-2.2-9-.8z" fill="#ffeaf2" stroke="#e0679a" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.3v11.4" stroke="#e0679a" stroke-width="1.6"/></svg></span>독서실 모드</div><div class="sr-d" id="srDate"></div></div><div class="sr-notices" id="srNotice"></div></div>
       <div class="sr-clockbox"><div id="srClock">--:--</div></div>
       <div class="sr-rem"><div class="sr-remtxt" id="srRemTxt"></div><div class="sr-bar"><div id="srBarFill"></div></div><div class="sr-chips" id="srChips"></div></div>
       <div class="sr-who" id="srWho"></div>
@@ -1110,7 +1110,8 @@ function srCloseOthers(){
 function srUpdateHead(){
   const c = srCfg || {}, d = srToday(), n = srNow();
   const w = srWin(), t0 = w.t0, t1 = w.t1;
-  const nt = document.getElementById('srNotice'); if(nt.textContent !== (c.notice || '')) nt.textContent = c.notice || '';
+  const nl = (c.notices && c.notices.length ? Array.prototype.slice.call(c.notices) : (c.notice ? [c.notice] : [])).filter(Boolean), nk = nl.join('\u0001'), nt = document.getElementById('srNotice');
+  if(nt.getAttribute('data-k') !== nk){ nt.setAttribute('data-k', nk); nt.innerHTML = nl.map(function(t){ return '<span class="sr-notice">' + escapeHtml(t) + '</span>'; }).join(''); }
   const WD = ['일','월','화','수','목','금','토'], nd = new Date(n);
   document.getElementById('srClock').textContent = srHM(n);
   document.getElementById('srDate').textContent = (nd.getMonth() + 1) + '월 ' + nd.getDate() + '일 (' + WD[nd.getDay()] + ')';
@@ -1124,7 +1125,41 @@ function srUpdateHead(){
   ins.sort(function(a,b){ return a.t - b.t; });
   document.getElementById('srWho').innerHTML = ins.map(function(o){ return '<span>' + escapeHtml(o.n) + '</span>'; }).join('');
   document.getElementById('srChips').innerHTML = '<span class="in">공부 중 ' + nIn + '</span>' + (nAway ? '<span class="away">퇴실 ' + nAway + '</span>' : '') + (nOut ? '<span class="out">퇴실 ' + nOut + '</span>' : '');
+  srFit();
 }
+
+/* ---- 한 화면에 다 들어오게 맞추기 (세로 스크롤 없이): 상단·타일을 함께 줄임. 900px 미만(폰)은 그대로 스크롤 ---- */
+let srFitSig = '';
+function srFit(force){
+  const ov = document.getElementById('studyOverlay'), st = document.getElementById('srFitStyle') || (function(){ const s = document.createElement('style'); s.id = 'srFitStyle'; document.head.appendChild(s); return s; })();
+  const W = window.innerWidth, H = window.innerHeight;
+  const sig = [W, H, srRoster.length, document.getElementById('srNotice').getAttribute('data-k'), document.getElementById('srWho').innerHTML.length].join('|');
+  if(!force && sig === srFitSig) return; srFitSig = sig;
+  if(W < 900){ st.textContent = ''; return; }
+  const cl = function(lo, v, hi){ return Math.max(lo, Math.min(hi, v)); };
+  const base = { h:cl(26, W * 0.029, 42), clock:cl(46, W * 0.06, 96), nt:cl(14, H * 0.019, 18), who:cl(14, H * 0.02, 18), tileH:cl(92, H * 0.15, 142), n:cl(19, H * 0.029, 30), t:cl(11, H * 0.017, 15), tot:cl(10.5, H * 0.015, 13) };
+  const f = function(v, s, min){ return Math.max(min || 0, Math.round(v * s * 10) / 10); };
+  let s = 1;
+  for(; s >= 0.5; s = Math.round((s - 0.05) * 100) / 100){
+    const cols = Math.min(8, Math.floor(6 / s + 0.0001)), tw = Math.floor((100 / cols - 1.3) * 100) / 100;
+    st.textContent = '#studyOverlay .sr-wrap{ padding:' + f(22, s, 10) + 'px !important; }'
+      + '#studyOverlay .sr-top{ padding:' + f(20, s, 8) + 'px ' + f(30, s, 16) + 'px !important; margin-bottom:' + f(18, s, 8) + 'px !important; }'
+      + '#studyOverlay .sr-h{ font-size:' + f(base.h, s, 18) + 'px !important; padding:' + f(13, s, 5) + 'px ' + f(32, s, 14) + 'px ' + f(13, s, 5) + 'px ' + f(26, s, 12) + 'px !important; }'
+      + '#studyOverlay .sr-d{ margin-bottom:' + f(18, s, 8) + 'px !important; }'
+      + '#srClock{ font-size:' + f(base.clock, s, 32) + 'px !important; }'
+      + '#studyOverlay .sr-notice{ font-size:' + f(base.nt, s, 12) + 'px !important; margin-top:' + f(12, s, 5) + 'px !important; padding:' + f(7, s, 3) + 'px ' + f(16, s, 10) + 'px !important; }'
+      + '#studyOverlay .sr-who{ margin-top:' + f(14, s, 6) + 'px !important; padding-top:' + f(14, s, 6) + 'px !important; }'
+      + '#studyOverlay .sr-who span{ font-size:' + f(base.who, s, 12) + 'px !important; padding:' + f(5, s, 2) + 'px ' + f(14, s, 9) + 'px !important; margin-top:' + f(3, s, 1) + 'px !important; margin-bottom:' + f(3, s, 1) + 'px !important; }'
+      + '#studyOverlay .sr-chips{ margin-top:' + f(10, s, 4) + 'px !important; }'
+      + '#studyOverlay .sr-main{ padding:' + f(24, s, 10) + 'px ' + f(22, s, 10) + 'px !important; }'
+      + '.sr-tile{ width:' + tw + '% !important; height:' + f(base.tileH, s, 56) + 'px !important; padding-top:' + f(30, s, 16) + 'px !important; border-radius:' + f(22, s, 14) + 'px !important; }'
+      + '.sr-tile .n{ font-size:' + f(base.n, s, 13) + 'px !important; }'
+      + '.sr-tile .t{ font-size:' + f(base.t, s, 10) + 'px !important; margin-top:' + f(5, s, 2) + 'px !important; }'
+      + '.sr-tile .tot{ font-size:' + f(base.tot, s, 9.5) + 'px !important; }';
+    if(ov.scrollHeight <= ov.clientHeight + 1) break;
+  }
+}
+window.addEventListener('resize', function(){ if(srActive) srFit(); });
 function srIsVoid(sid){ return !!(srData[sid] && srData[sid].void); }
 function srRender(){
   const grid = document.getElementById('srGrid');

@@ -887,9 +887,9 @@
           <div id="srManualStatus" class="hint" style="margin-top:8px;"></div>
         </div>
         <div class="field" style="margin-top:14px;">
-          <label>안내 문구 <span style="font-weight:600; color:var(--muted);">(독서실 화면 제목 아래에 보여요, 비우면 안 보임)</span></label>
-          <input type="text" id="srNotice" maxlength="80" placeholder="예) 오늘은 조용히 시험 공부해요">
-          <div style="margin-top:8px;"><button class="btn" id="srNoticeSave">안내 저장</button> <span class="msg" id="srNoticeMsg"></span></div>
+          <label>안내 문구 <span style="font-weight:600; color:var(--muted);">(문구마다 알약 하나로 제목 아래에 보여요, 최대 6개)</span></label>
+          <div id="srNoticeList"></div>
+          <div style="margin-top:8px;"><button class="btn secondary" id="srNoticeAdd" type="button">+ 문구 추가</button> <button class="btn" id="srNoticeSave" type="button">안내 저장</button> <span class="msg" id="srNoticeMsg"></span></div>
         </div>
         <div class="collapse-header" id="srCfgHeader">
           <h3 style="margin:0;">⚙️ 시각·기간 설정 <span class="sub" id="srCfgSub"></span></h3>
@@ -4204,9 +4204,29 @@ function srShowManual(){
   const c = srCfgA || {}, mm = c.manual, on = !!(mm && mm.until && Date.now() < mm.until);
   const hm = function(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
   box.innerHTML = on ? '<b style="color:var(--primary-text);">수동 운영 중 · ' + (mm.open ? hm(mm.from) + '부터 끌 때까지' : hm(mm.until) + '까지') + '</b> <button type="button" class="btn danger" id="srManualStop" style="margin:0 0 0 8px; padding:5px 12px; font-size:12px;">지금 끄기</button>' : '위 버튼을 누르면 지금부터 독서실 화면이 켜져요. ("끌 때까지"는 지금 끄기를 누르거나 자정이 되면 꺼져요)';
-  const ni = document.getElementById('srNotice');
-  if(ni && document.activeElement !== ni) ni.value = c.notice || '';
+  srNoticeSync();
 }
+function srNoticeSync(){
+  const box = document.getElementById('srNoticeList'); if(!box) return;
+  if(box.contains(document.activeElement) || box.getAttribute('data-dirty')) return;
+  const arr = srNoticeArr(); srNoticeDraw(arr.length ? arr : ['']);
+}
+function srNoticeArr(){ const c = srCfgA || {}; return (c.notices && c.notices.length ? Array.prototype.slice.call(c.notices) : (c.notice ? [c.notice] : [])).filter(Boolean); }
+function srNoticeDraw(arr){
+  const box = document.getElementById('srNoticeList');
+  box.innerHTML = arr.map(function(t){ return '<div style="margin-bottom:6px; white-space:nowrap;"><input type="text" maxlength="80" placeholder="예) 오늘은 조용히 시험 공부해요" value="' + escapeHtml(t) + '" style="width:calc(100% - 44px); vertical-align:middle;"> <button type="button" class="btn danger" data-srndel="1" style="margin:0 0 0 4px; padding:6px 10px; vertical-align:middle;">\u2715</button></div>'; }).join('');
+}
+function srNoticeRead(){ return Array.prototype.map.call(document.querySelectorAll('#srNoticeList input'), function(i){ return i.value.trim(); }).filter(Boolean); }
+document.getElementById('srNoticeList').addEventListener('input', function(){ this.setAttribute('data-dirty', '1'); });
+document.getElementById('srNoticeList').addEventListener('click', function(e){
+  if(!(e.target && e.target.getAttribute && e.target.getAttribute('data-srndel'))) return;
+  const row = e.target.parentNode; row.parentNode.removeChild(row); this.setAttribute('data-dirty', '1');
+  if(!this.querySelector('input')) srNoticeDraw(['']);
+});
+document.getElementById('srNoticeAdd').addEventListener('click', function(){
+  const box = document.getElementById('srNoticeList'), cur = Array.prototype.map.call(box.querySelectorAll('input'), function(i){ return i.value; });
+  if(cur.length >= 6) return; cur.push(''); srNoticeDraw(cur); box.setAttribute('data-dirty', '1'); const ins = box.querySelectorAll('input'); ins[ins.length - 1].focus();
+});
 document.getElementById('srManualTabs').addEventListener('click', async function(e){
   const b = e.target.closest ? e.target.closest('.filter-btn') : null; if(!b) return;
   const open = !!b.getAttribute('data-open'), min = parseInt(b.getAttribute('data-min'), 10) || 0;
@@ -4232,7 +4252,9 @@ document.getElementById('srManualStatus').addEventListener('click', async functi
 });
 document.getElementById('srNoticeSave').addEventListener('click', async function(){
   const m = document.getElementById('srNoticeMsg');
-  await db.ref('config/studyRoom/notice').set(document.getElementById('srNotice').value.trim() || null);
+  const arr = srNoticeRead();
+  await db.ref('config/studyRoom').update({ notices: arr.length ? arr : null, notice: null });
+  document.getElementById('srNoticeList').removeAttribute('data-dirty');
   m.textContent = '저장됨 ✓'; setTimeout(function(){ m.textContent = ''; }, 1800);
 });
 setInterval(srShowManual, 15000);
