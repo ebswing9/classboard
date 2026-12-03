@@ -4002,6 +4002,7 @@ let srCfgA = {}, srRosterA = [], srDataA = {}, srRefA = null, srSortA = 'name', 
 function srMinA(h){ const p = String(h || '').split(':'); return (parseInt(p[0],10) || 0) * 60 + (parseInt(p[1],10) || 0); }
 function srMsA(dateStr, hhmm){ const p = dateStr.split('-'); const m = srMinA(hhmm); return new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10), Math.floor(m/60), m % 60, 0, 0).getTime(); }
 function srHMA(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function srAvgDur(m){ const t = Math.round(m * 60), h = Math.floor(t / 3600), mi = Math.floor((t % 3600) / 60), s = t % 60, p = []; if(h) p.push(h + '시간'); if(mi) p.push(mi + '분'); if(s || !p.length) p.push(s + '초'); return p.join(' '); }
 function srDur(min){ if(!(min > 0)) return '0분'; const h = Math.floor(min/60), m = min % 60; return h ? (h + '시간' + (m ? ' ' + m + '분' : '')) : (m + '분'); }
 function srLimA(dateStr){ return srMsA(dateStr, srCfgA.end || '13:10'); }
 function srSegsA(entry){
@@ -4293,7 +4294,7 @@ function grRender(){
     r.className = 'gr-row race' + (k < 3 ? ' r' + (k + 1) : '');
     r.style.transform = 'translateY(' + (k * RH) + 'px)';
     r.querySelector('.no').textContent = k + 1;
-    r.querySelector('.av').textContent = '1인당 ' + srDur(Math.round(o.avg));
+    r.querySelector('.av').textContent = '1인당 ' + srAvgDur(o.avg);
     r.querySelector('.sub').innerHTML = '합계 ' + srDur(o.total) + '<br>공부한 ' + o.joined + '명 / 전체 ' + o.size + '명';
     const fl = r.querySelector('.fill'); fl.setAttribute('data-w', (mx > 0 ? Math.max(o.avg > 0 ? 3 : 0, o.avg / mx * 100) : 0) + '%');
     if(box.getAttribute('data-shown')) fl.style.width = fl.getAttribute('data-w');

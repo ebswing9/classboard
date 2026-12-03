@@ -1087,6 +1087,7 @@ function srStudyMin(segs){
   segs.forEach(function(g){ const end = g.out || Math.max(g.in, Math.min(now, g.lim || now)); ms += Math.max(0, end - g.in); });
   return Math.round(ms / 60000);
 }
+function srAvgDur(m){ const t = Math.round(m * 60), h = Math.floor(t / 3600), mi = Math.floor((t % 3600) / 60), s = t % 60, p = []; if(h) p.push(h + '시간'); if(mi) p.push(mi + '분'); if(s || !p.length) p.push(s + '초'); return p.join(' '); }
 function srDur(m){ m = Math.round(m); if(m < 60) return m + '분'; const h = Math.floor(m / 60), r = m % 60; return h + '시간' + (r ? r + '분' : ''); }
 const SR_STAR = '<svg viewBox="0 0 24 24"><polygon transform="translate(0,1.6)" points="12,1.8 15.2,8.6 22.5,9.5 17.1,14.6 18.5,22 12,18.3 5.5,22 6.9,14.6 1.5,9.5 8.8,8.6" fill="#e9a21c" stroke="#e9a21c" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,1.8 15.2,8.6 22.5,9.5 17.1,14.6 18.5,22 12,18.3 5.5,22 6.9,14.6 1.5,9.5 8.8,8.6" fill="#ffd34d" stroke="#ffd34d" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 let srPrior = {}, srLastRender = 0;   // srPrior: 오늘 이전 날짜들의 누적 공부 시간(분)
@@ -2354,7 +2355,7 @@ function grpDraw(){
     r.className = 'grp-row race' + (k < 3 ? ' r' + (k + 1) : '');
     const t = 'translateY(' + (k * GRP_RH) + 'px)'; r.style.webkitTransform = t; r.style.transform = t;
     r.querySelector('.grp-no').textContent = k + 1;
-    r.querySelector('.grp-av').textContent = '1인당 ' + srDur(Math.round(o.avg));
+    r.querySelector('.grp-av').textContent = '1인당 ' + srAvgDur(o.avg);
     r.querySelector('.grp-in').textContent = '합계 ' + srDur(o.total) + ' \u00b7 ' + o.joined + '/' + o.size + '명';
     r.querySelector('.grp-fill').style.width = (mx > 0 ? Math.max(o.avg > 0 ? 3 : 0, o.avg / mx * 100) : 0) + '%';
   });
