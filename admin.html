@@ -868,12 +868,27 @@
         <h3>📚 독서실 모드</h3>
         <p class="hint" style="margin-top:-4px; margin-bottom:14px;">켜 두면 정한 시각 동안 대시보드 전체가 독서실 화면으로 바뀌어 게임·퀴즈·출석 등을 쓸 수 없고, 학생이 이름을 눌러 입실·외출·퇴실하며 공부 시간이 기록돼요. 종료 시각이 되면 자동으로 원래 화면으로 돌아와요(교실 알림은 그대로 떠요).</p>
         <div class="publish-row">
-          <span>독서실 모드</span>
+          <span>자동 운영 <span style="font-size:11px; color:var(--muted); font-weight:600;">정해둔 시각·기간마다</span></span>
           <button class="publish-btn off" id="srEnableToggle">꺼짐</button>
         </div>
         <div class="publish-row">
           <span>오늘만 쉬기</span>
           <button class="publish-btn off" id="srOffTodayToggle">꺼짐</button>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label>지금 바로 켜기 <span style="font-weight:600; color:var(--muted);">(정해둔 시각과 상관없이 수동으로 운영)</span></label>
+          <div class="tabs" id="srManualTabs" style="max-width:380px;">
+            <button class="filter-btn" data-min="30">30분</button>
+            <button class="filter-btn" data-min="45">45분</button>
+            <button class="filter-btn" data-min="60">60분</button>
+            <button class="filter-btn" data-min="90">90분</button>
+          </div>
+          <div id="srManualStatus" class="hint" style="margin-top:8px;"></div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label>안내 문구 <span style="font-weight:600; color:var(--muted);">(독서실 화면 제목 아래에 보여요, 비우면 안 보임)</span></label>
+          <input type="text" id="srNotice" maxlength="80" placeholder="예) 오늘은 조용히 시험 공부해요">
+          <div style="margin-top:8px;"><button class="btn" id="srNoticeSave">안내 저장</button> <span class="msg" id="srNoticeMsg"></span></div>
         </div>
         <div class="collapse-header" id="srCfgHeader">
           <h3 style="margin:0;">⚙️ 시각·기간 설정 <span class="sub" id="srCfgSub"></span></h3>
@@ -4181,6 +4196,44 @@ document.getElementById('srSumLoad').addEventListener('click', async function(){
   box.innerHTML = arr.length ? arr.map(function(r, i){ return '<div class="sr-sumrow"><span class="no">' + (i+1) + '</span><span class="nm">' + escapeHtml(r.name) + '</span><span class="tm">' + srDur(r.min) + '</span><span class="dy">' + r.days + '일</span></div>'; }).join('') : '<p class="hint">이 기간에는 기록이 없어요.</p>';
 });
 
+
+/* ---- 지금 바로 켜기 / 안내 문구 ---- */
+function srShowManual(){
+  const box = document.getElementById('srManualStatus'); if(!box) return;
+  const c = srCfgA || {}, mm = c.manual, on = !!(mm && mm.until && Date.now() < mm.until);
+  const hm = function(ms){ const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  box.innerHTML = on ? '<b style="color:var(--primary-text);">수동 운영 중 · ' + hm(mm.until) + '까지</b> <button type="button" class="btn danger" id="srManualStop" style="margin:0 0 0 8px; padding:5px 12px; font-size:12px;">지금 끄기</button>' : '위 버튼을 누르면 지금부터 그 시간 동안 독서실 화면이 켜져요.';
+  const ni = document.getElementById('srNotice');
+  if(ni && document.activeElement !== ni) ni.value = c.notice || '';
+}
+document.getElementById('srManualTabs').addEventListener('click', async function(e){
+  const b = e.target.closest ? e.target.closest('[data-min]') : null; if(!b) return;
+  const min = parseInt(b.getAttribute('data-min'), 10);
+  if(!confirm('지금부터 ' + min + '분 동안 독서실 모드를 켤까요? 학생 화면이 바로 독서실 화면으로 바뀌어요.')) return;
+  const off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0, now = Date.now() + off;
+  await db.ref('config/studyRoom/manual').set({ from:now, until:now + min * 60000 });
+});
+document.getElementById('srManualStatus').addEventListener('click', async function(e){
+  if(!(e.target && e.target.id === 'srManualStop')) return;
+  const mm = srCfgA && srCfgA.manual; if(!mm) return;
+  if(!confirm('독서실 모드를 지금 끌까요? 아직 공부 중인 학생은 지금 시각에 퇴실 처리돼요.')) return;
+  const off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0, now = Date.now() + off;
+  const day = todayStr(new Date(now)), snap = await db.ref('studyRoom/' + day).once('value'), val = snap.val() || {}, up = {};
+  Object.keys(val).forEach(function(sid){
+    const sg = (val[sid] && val[sid].segs) || {};
+    Object.keys(sg).forEach(function(k){
+      if(!sg[k].out && sg[k].lim === mm.until){ up['studyRoom/' + day + '/' + sid + '/segs/' + k + '/out'] = Math.max(now, sg[k].in); up['studyRoom/' + day + '/' + sid + '/segs/' + k + '/why'] = 'away'; }
+    });
+  });
+  up['config/studyRoom/manual/until'] = now;
+  await db.ref().update(up);
+});
+document.getElementById('srNoticeSave').addEventListener('click', async function(){
+  const m = document.getElementById('srNoticeMsg');
+  await db.ref('config/studyRoom/notice').set(document.getElementById('srNotice').value.trim() || null);
+  m.textContent = '저장됨 ✓'; setTimeout(function(){ m.textContent = ''; }, 1800);
+});
+setInterval(srShowManual, 15000);
 /* ---- 분단 (config/studyGroups/{학생id} = 분단 번호, config/studyGroupShow = 학생에게 보이기) ---- */
 let grMapA = {}, grShowA = false;
 function grRender(){
@@ -4267,7 +4320,7 @@ function grAttach(){
 async function srAdminInit(){
   try{ srRosterA = await getRosterList(); }catch(e){ srRosterA = []; }
   db.ref('roster').on('value', async function(){ try{ srRosterA = await getRosterList(); srRenderList(); grRenderSet(); grRender(); }catch(e){} });
-  db.ref('config/studyRoom').on('value', function(snap){ srCfgA = snap.val() || {}; srShowCfg(); });
+  db.ref('config/studyRoom').on('value', function(snap){ srCfgA = snap.val() || {}; srShowCfg(); srShowManual(); });
   const t0 = todayStr();
   if(datePickers['srDate']) datePickers['srDate'].setValue(t0); else document.getElementById('srDate').value = t0;
   const w = todayStr(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 6));
