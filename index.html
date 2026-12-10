@@ -20,14 +20,6 @@
 <script src="firebase.js"></script>
 
 <style>
-  /* 스크롤바 대신: 아래에 더 있을 때만 보이는 흐림 + ▼ */
-  .sh-hint{ position:fixed; z-index:5; height:64px; pointer-events:none; opacity:0; -webkit-transition:opacity .25s ease; transition:opacity .25s ease; background:-webkit-linear-gradient(top, rgba(255,255,255,0), rgba(255,255,255,.96) 78%); background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.96) 78%); }
-  .sh-hint.on{ opacity:1; }
-  .sh-hint button{ position:absolute; left:50%; bottom:8px; margin-left:-15px; width:30px; height:30px; border-radius:50%; border:none; padding:0; background:#ffe3ee; color:#f06a9b; box-shadow:0 2px 8px rgba(240,106,155,.28); cursor:pointer; pointer-events:none; -webkit-animation:shBob 1.4s ease-in-out infinite; animation:shBob 1.4s ease-in-out infinite; }
-  .sh-hint.on button{ pointer-events:auto; }
-  .sh-hint svg{ display:block; margin:0 auto; }
-  @-webkit-keyframes shBob{ 0%,100%{ -webkit-transform:translateY(0); } 50%{ -webkit-transform:translateY(3px); } }
-  @keyframes shBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(3px); } }
   /* 스크롤바는 숨김 (터치·마우스 휠 스크롤은 그대로 됨) */
   ::-webkit-scrollbar{ display:none; width:0; height:0; }
   *{ -ms-overflow-style:none; }
@@ -2518,33 +2510,6 @@ function grpAttachListener(){
   db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); grpSync(); });
   db.ref('config/studyIndShow').on('value', function(snap){ grpIndShow = !!snap.val(); grpSync(); });
 }
-
-/* ---- 스크롤바를 숨긴 대신, 팝업 안에서 아래에 더 있을 때 흐림+▼ 표시 (누르면 아래로) ---- */
-const SH_SEL = ['#grpOverlay .grp-box', '.gm-box', '.name-grid', '.vt-opts'];
-function shUpdate(){
-  SH_SEL.forEach(function(sel){
-    Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){
-      let h = el._sh;
-      const shown = el.getClientRects().length > 0;
-      if(!shown){ if(h) h.className = 'sh-hint'; return; }
-      const more = el.scrollHeight - el.scrollTop - el.clientHeight > 6;
-      if(!h || !document.body.contains(h)){
-        if(!more) return;
-        h = document.createElement('div'); h.className = 'sh-hint';
-        h.innerHTML = '<button type="button" aria-label="아래로"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-        h.firstChild.addEventListener('click', function(){ const to = el.scrollTop + el.clientHeight * 0.8; try{ el.scrollTo({ top:to, behavior:'smooth' }); }catch(e){ el.scrollTop = to; } });
-        (el.closest('[id$="Overlay"]') || document.body).appendChild(h); el._sh = h;
-      }
-      const r = el.getBoundingClientRect(), cs = getComputedStyle(el), rad = cs.borderBottomLeftRadius || '0px';
-      h.style.left = r.left + 'px'; h.style.width = r.width + 'px'; h.style.top = (r.bottom - 64) + 'px';
-      h.style.borderRadius = '0 0 ' + rad + ' ' + rad;
-      h.className = 'sh-hint' + (more ? ' on' : '');
-    });
-  });
-}
-document.addEventListener('scroll', shUpdate, true);
-window.addEventListener('resize', shUpdate);
-setInterval(shUpdate, 400);
 
 /* ---------- 협동 퍼즐 (진짜 퍼즐 모양 조각을 끌어다 판에 놓고, 이름을 눌러 기회를 쓰며 확정) ----------
    config/puzzle = { id, rows, cols, open, base, att, quiz, points }
