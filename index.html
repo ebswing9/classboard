@@ -20,6 +20,14 @@
 <script src="firebase.js"></script>
 
 <style>
+  /* 스크롤바: 가늘고 연한 분홍 알약 모양 (크롬 계열 / 파이어폭스) */
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:rgba(247,143,179,.45); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
+  ::-webkit-scrollbar-thumb:hover{ background:rgba(247,143,179,.75); background-clip:padding-box; }
+  ::-webkit-scrollbar-corner{ background:transparent; }
+  @supports (-moz-appearance:none){ *{ scrollbar-width:thin; scrollbar-color:rgba(247,143,179,.5) transparent; } }
+
   /* 넥슨 메이플스토리 Bold — fonts/ 폴더에 파일을 두면 그걸 먼저 쓰고, 없으면 CDN(fonts-archive)에서 불러옴. 둘 다 안 되면 주아체로 대체 */
   @font-face{ font-family:'MapleStory'; src:url('fonts/Maplestory-Bold.woff2') format('woff2'), url('fonts/Maplestory-Bold.woff') format('woff'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff2') format('woff2'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff') format('woff'); font-weight:700; font-style:normal; font-display:swap; }
   @font-face{ font-family:'MapleStory'; src:url('fonts/Maplestory-Light.woff2') format('woff2'), url('fonts/Maplestory-Light.woff') format('woff'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff2') format('woff2'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Light.woff') format('woff'); font-weight:400; font-style:normal; font-display:swap; }
