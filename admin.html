@@ -904,6 +904,16 @@
           <div id="srNoticeList"></div>
           <div style="margin-top:8px;"><button class="btn secondary" id="srNoticeAdd" type="button">+ 문구 추가</button> <button class="btn" id="srNoticeSave" type="button">안내 저장</button> <span class="msg" id="srNoticeMsg"></span></div>
         </div>
+        <div class="field" style="margin-top:14px;">
+          <label>독서실 종료 후 분단 결과 자동 표시 <span style="font-weight:600; color:var(--muted);">('분단 결과 공개'가 켜져 있을 때만 떠요)</span></label>
+          <div style="margin-bottom:8px;"><button class="publish-btn on" id="srAutoGrpToggle" type="button">켜짐</button></div>
+          <div class="hint" style="margin:0 0 4px;">어느 화면에 띄울까요</div>
+          <div class="tabs" id="srAutoGrpWhere" style="max-width:260px;"><button class="filter-btn" data-where="board">칠판만</button><button class="filter-btn" data-where="all">모든 화면</button></div>
+          <div class="hint" style="margin:10px 0 4px;">처음에 어느 결과를 보여줄까요 <span style="color:var(--muted);">(둘 다 공개 중이면 위 탭으로 전환 가능)</span></div>
+          <div class="tabs" id="srAutoGrpFirst" style="max-width:260px;"><button class="filter-btn" data-first="grp">분단 결과</button><button class="filter-btn" data-first="ind">개인 결과</button></div>
+          <div class="hint" style="margin:10px 0 4px;">언제 닫을까요</div>
+          <div class="tabs" id="srAutoGrpClose" style="max-width:420px;"><button class="filter-btn" data-close="0">직접 닫기</button><button class="filter-btn" data-close="30">30초 뒤</button><button class="filter-btn" data-close="60">60초 뒤</button><button class="filter-btn" data-close="90">90초 뒤</button></div>
+        </div>
         <div class="collapse-header" id="srCfgHeader">
           <h3 style="margin:0;">⚙️ 시각·기간 설정 <span class="sub" id="srCfgSub"></span></h3>
           <span class="chev">▾</span>
@@ -927,6 +937,10 @@
         <div class="publish-row">
           <span>학생에게 보여주기 <span class="sub" style="font-size:11px; color:var(--muted); font-weight:600;">종례 패널 아이콘</span></span>
           <button class="publish-btn off" id="grShowToggle">꺼짐</button>
+        </div>
+        <div class="publish-row">
+          <span>개인별 결과도 보여주기 <span class="sub" style="font-size:11px; color:var(--muted); font-weight:600;">같은 아이콘, 탭으로 전환</span></span>
+          <button class="publish-btn off" id="indShowToggle">꺼짐</button>
         </div>
         <div id="grResult"><p class="hint">분단을 지정하면 아래에 결과가 나와요. (아래 날짜 기준)</p></div>
         <div class="collapse-header" id="grSetHeader" style="margin-top:10px;">
@@ -4161,9 +4175,23 @@ document.getElementById('srList').addEventListener('click', function(e){
 });
 // 설정
 function srSetToggle(id, on, onTxt, offTxt){ const b = document.getElementById(id); b.textContent = on ? onTxt : offTxt; b.className = 'publish-btn ' + (on ? 'on' : 'off'); }
+/* 독서실 종료 후 분단 결과 자동 표시 설정: config/studyRoom/autoGrp {on, where:'board'|'all', close:0|초} (없으면 켜짐·칠판만·직접 닫기) */
+function srAutoShow(){
+  const g = (srCfgA && srCfgA.autoGrp) || {}, on = g.on !== false, wh = g.where || 'board', cl = parseInt(g.close, 10) || 0;
+  const fs = g.first === 'ind' ? 'ind' : 'grp';
+  Array.prototype.forEach.call(document.querySelectorAll('#srAutoGrpFirst .filter-btn'), function(b){ b.classList.toggle('active', b.getAttribute('data-first') === fs); });
+  srSetToggle('srAutoGrpToggle', on, '켜짐', '꺼짐');
+  Array.prototype.forEach.call(document.querySelectorAll('#srAutoGrpWhere .filter-btn'), function(b){ b.classList.toggle('active', b.getAttribute('data-where') === wh); });
+  Array.prototype.forEach.call(document.querySelectorAll('#srAutoGrpClose .filter-btn'), function(b){ b.classList.toggle('active', parseInt(b.getAttribute('data-close'), 10) === cl); });
+}
+document.getElementById('srAutoGrpToggle').addEventListener('click', function(){ const g = (srCfgA && srCfgA.autoGrp) || {}; db.ref('config/studyRoom/autoGrp/on').set(!(g.on !== false)); });
+document.getElementById('srAutoGrpWhere').addEventListener('click', function(e){ const w = e.target.getAttribute && e.target.getAttribute('data-where'); if(w) db.ref('config/studyRoom/autoGrp/where').set(w); });
+document.getElementById('srAutoGrpFirst').addEventListener('click', function(e){ const f = e.target.getAttribute && e.target.getAttribute('data-first'); if(f) db.ref('config/studyRoom/autoGrp/first').set(f); });
+document.getElementById('srAutoGrpClose').addEventListener('click', function(e){ const c = e.target.getAttribute && e.target.getAttribute('data-close'); if(c !== null && c !== undefined) db.ref('config/studyRoom/autoGrp/close').set(parseInt(c, 10) || 0); });
 function srShowCfg(){
   const c = srCfgA || {};
   srSetToggle('srEnableToggle', !!c.enabled, '켜짐', '꺼짐');
+  srAutoShow();
   srSetToggle('srOffTodayToggle', c.offDate === todayStr(), '켜짐', '꺼짐');
   timePickers['srStart'].setValue(c.start || '12:30');
   timePickers['srEnd'].setValue(c.end || '13:10');
@@ -4376,12 +4404,18 @@ document.getElementById('grSetHeader').addEventListener('click', function(){
   });
   box.addEventListener('dragend', function(){ dragIds = null; box.querySelectorAll('.gr-col.over').forEach(function(o){ o.classList.remove('over'); }); });
 })();
+let indShowA = false;
+document.getElementById('indShowToggle').addEventListener('click', function(){ db.ref('config/studyIndShow').set(!indShowA); });
 document.getElementById('grShowToggle').addEventListener('click', function(){
   db.ref('config/studyGroupShow').set(!grShowA);
 });
 function grAttach(){
   db.ref('config/studyGroups').on('value', function(snap){ grMapA = snap.val() || {}; grRenderSet(); grRender(); });
   db.ref('config/studyGroupCount').on('value', function(snap){ grCountA = parseInt(snap.val(), 10) || 4; grRenderSet(); });
+  db.ref('config/studyIndShow').on('value', function(snap){
+    indShowA = !!snap.val();
+    const b = document.getElementById('indShowToggle'); b.textContent = indShowA ? '켜짐' : '꺼짐'; b.className = 'publish-btn ' + (indShowA ? 'on' : 'off');
+  });
   db.ref('config/studyGroupShow').on('value', function(snap){
     grShowA = !!snap.val();
     const b = document.getElementById('grShowToggle'); b.textContent = grShowA ? '켜짐' : '꺼짐'; b.className = 'publish-btn ' + (grShowA ? 'on' : 'off');

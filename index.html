@@ -308,6 +308,13 @@
   #grpOverlay .grp-av{ font-weight:800; font-size:20px; color:var(--text); }
   #grpOverlay .grp-in{ font-size:12px; font-weight:700; color:var(--muted); margin-top:2px; }
   #grpOverlay #grpList{ position:relative; }
+  #grpOverlay .grp-tabs{ margin:0 0 10px; }
+  #grpOverlay .grp-tabs button{ border:none; background:#f3ecf6; color:var(--muted); font-weight:800; font-size:13px; padding:6px 14px; border-radius:14px; margin:0 6px 4px 0; cursor:pointer; font-family:inherit; }
+  #grpOverlay .grp-tabs button.on{ background:#ffd9e6; color:#d6457f; }
+  #grpOverlay .grp-row.race.ind{ height:48px; padding-top:6px; padding-bottom:6px; }
+  #grpOverlay .grp-row.race.ind .grp-track{ margin:4px 0 0; height:10px; }
+  #grpOverlay .grp-row.race.ind .grp-nm{ font-size:15px; }
+  #grpOverlay .grp-row.race.ind .grp-av{ font-size:14px; }
   #grpOverlay .grp-row.race{ position:absolute; left:0; right:0; margin:0; height:78px; box-sizing:border-box; -webkit-transition:-webkit-transform .8s ease; transition:transform .8s ease, background-color .5s ease; }
   #grpOverlay .grp-mid{ -webkit-flex:1 1 auto; flex:1 1 auto; min-width:0; }
   #grpOverlay .grp-l1{ display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:baseline; align-items:baseline; -webkit-justify-content:space-between; justify-content:space-between; }
@@ -740,8 +747,10 @@
 <div id="grpOverlay">
   <div class="grp-box">
     <button class="close-x" id="closeGrpOverlay">✕</button>
-    <h2>분단별 공부 시간</h2>
+    <h2 id="grpTitle">분단별 공부 시간</h2>
     <div class="grp-sub" id="grpSub"></div>
+    <div class="grp-tabs" id="grpTabs" style="display:none;"><button type="button" data-gm="grp">분단별</button><button type="button" data-gm="ind">개인별</button></div>
+    <div class="grp-tabs" id="grpScope" style="display:none;"><button type="button" data-gs="today">오늘</button><button type="button" data-gs="total">누적</button></div>
     <div id="grpList"></div>
   </div>
 </div>
@@ -1276,9 +1285,25 @@ function srOnEnd(){
   document.getElementById('srToast').style.display = 'none';
   srApplyLock();
 }
+/* 독서실이 끝나는 걸 이 화면이 지켜봤을 때만, 분단 결과 팝업을 자동으로 띄움 (config/studyRoom/autoGrp) */
+function srAutoGrp(){
+  try{
+    const g = (srCfg && srCfg.autoGrp) || {};
+    if(g.on === false || typeof grpOpen !== 'function' || (!grpCanGrp() && !grpCanInd())) return;
+    let isB = false; try{ isB = localStorage.getItem('isBoard') === '1'; }catch(e){}
+    if((g.where || 'board') === 'board' && !isB) return;
+    const first = g.first === 'ind' ? 'ind' : 'grp';
+    setTimeout(function(){
+      if(srActive || dashSuspended) return;
+      grpOpen(first);
+      const sec = parseInt(g.close, 10) || 0;
+      if(sec > 0) setTimeout(function(){ if(grpOverlay.classList.contains('open')) grpClose(); }, sec * 1000);
+    }, 900);
+  }catch(e){ console.error('autoGrp error', e); }
+}
 function srTick(){
   const was = srActive; srActive = srIsActive();
-  if(srActive !== was){ if(srActive) srOnStart(); else srOnEnd(); }
+  if(srActive !== was){ if(srActive) srOnStart(); else { srOnEnd(); if(was) srAutoGrp(); } }
   else if(srActive){ srUpdateHead(); if(Date.now() - srLastRender > 30000) srRender(); }
 }
 function srAttach(){
@@ -2323,12 +2348,15 @@ function imgAttachListener(){
 /* ---------- 분단별 공부 시간 결과 (config/studyGroups = {학생id: 분단번호}, config/studyGroupShow = 학생에게 보이기) ---------- */
 let grpMap = {}, grpShow = false;
 const grpOverlay = document.getElementById('grpOverlay');
+let grpIndShow = false, grpMode = 'grp', grpScope = 'today', grpPrior = null, grpPriorLoading = false;
+function grpCanGrp(){ return !!(grpShow && Object.keys(grpMap).length); }
+function grpCanInd(){ return !!grpIndShow; }
 function updateGroupIcon(){
-  const on = !!(grpShow && Object.keys(grpMap).length && openPanelType === 'closing');
+  const on = !!((grpCanGrp() || grpCanInd()) && openPanelType === 'closing');
   document.getElementById('groupIconBtn').style.display = on ? 'flex' : 'none';
 }
 let grpRoster = [], grpDay = {}, grpBuilt = false, grpRef = null, grpTimer = null;
-const GRP_RH = 86;
+const GRP_RH = 86, GRP_IH = 52;
 function grpCalc(){
   const groups = {};
   grpRoster.forEach(function(s){
@@ -2340,34 +2368,110 @@ function grpCalc(){
   });
   return Object.keys(groups).map(function(k){ const o = groups[k]; o.avg = o.size ? o.total / o.size : 0; return o; }).sort(function(a,b){ return b.avg - a.avg || a.n - b.n; });
 }
-function grpDraw(){
+function grpPlace(r, k, h){ const t = 'translateY(' + (k * h) + 'px)'; r.style.webkitTransform = t; r.style.transform = t; }
+function grpDrawGrp(){
   const box = document.getElementById('grpList'), arr = grpCalc();
   if(!arr.length){ box.style.height = ''; box.innerHTML = '<p class="grp-in">아직 기록이 없어요.</p>'; grpBuilt = false; return; }
   const mx = Math.max.apply(null, arr.map(function(o){ return o.avg; }));
   if(!grpBuilt || box.children.length !== arr.length){
     box.innerHTML = arr.map(function(o){ return '<div class="grp-row race" data-g="' + o.n + '"><div class="grp-no"></div><div class="grp-mid"><div class="grp-l1"><span class="grp-nm">' + o.n + '분단</span><span class="grp-av"></span></div><div class="grp-track"><div class="grp-fill"></div></div><div class="grp-in"></div></div></div>'; }).join('');
-    Array.prototype.forEach.call(box.children, function(r, k){ const t = 'translateY(' + (k * GRP_RH) + 'px)'; r.style.webkitTransform = t; r.style.transform = t; });
+    Array.prototype.forEach.call(box.children, function(r, k){ grpPlace(r, k, GRP_RH); });
     void box.offsetWidth; grpBuilt = true;
   }
   box.style.height = (arr.length * GRP_RH) + 'px';
   arr.forEach(function(o, k){
     const r = box.querySelector('[data-g="' + o.n + '"]'); if(!r) return;
     r.className = 'grp-row race' + (k < 3 ? ' r' + (k + 1) : '');
-    const t = 'translateY(' + (k * GRP_RH) + 'px)'; r.style.webkitTransform = t; r.style.transform = t;
+    grpPlace(r, k, GRP_RH);
     r.querySelector('.grp-no').textContent = k + 1;
     r.querySelector('.grp-av').textContent = '1인당 ' + srAvgDur(o.avg);
-    r.querySelector('.grp-in').textContent = '합계 ' + srDur(o.total) + ' \u00b7 ' + o.joined + '/' + o.size + '명';
+    r.querySelector('.grp-in').textContent = '합계 ' + srDur(o.total) + ' · ' + o.joined + '/' + o.size + '명';
     r.querySelector('.grp-fill').style.width = (mx > 0 ? Math.max(o.avg > 0 ? 3 : 0, o.avg / mx * 100) : 0) + '%';
   });
+}
+/* 개인별: 오늘 / 누적(오늘 포함), 공부시간 많은 순. 같은 시간은 같은 순위, 0분은 순위 없음, 무효는 맨 아래 */
+function grpCalcInd(){
+  const arr = grpRoster.map(function(s){
+    const e = grpDay[s.id], vd = !!(e && e.void);
+    let m = (e && !vd && e.segs) ? srStudyMin(srSegsOfEntry(e)) : 0;
+    if(grpScope === 'total') m += (grpPrior && grpPrior[s.id]) || 0;
+    return { id:s.id, name:s.name, m:m, vd:vd };
+  });
+  arr.sort(function(a, b){ return (a.vd - b.vd) || (b.m - a.m) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+  let prev = null, rk = 0;
+  arr.forEach(function(o, k){ if(o.vd || o.m <= 0){ o.rank = 0; return; } if(o.m !== prev){ rk = k + 1; prev = o.m; } o.rank = rk; });
+  return arr;
+}
+function grpDrawInd(){
+  const box = document.getElementById('grpList');
+  if(grpScope === 'total' && !grpPrior){ box.style.height = ''; box.innerHTML = '<p class="grp-in">불러오는 중...</p>'; grpBuilt = false; return; }
+  const arr = grpCalcInd();
+  if(!arr.length){ box.style.height = ''; box.innerHTML = '<p class="grp-in">학생 명단이 없어요.</p>'; grpBuilt = false; return; }
+  const mx = Math.max.apply(null, arr.map(function(o){ return o.m; }));
+  if(!grpBuilt || box.children.length !== arr.length){
+    box.innerHTML = arr.map(function(o){ return '<div class="grp-row race ind" data-g="' + o.id + '"><div class="grp-no"></div><div class="grp-mid"><div class="grp-l1"><span class="grp-nm"></span><span class="grp-av"></span></div><div class="grp-track"><div class="grp-fill"></div></div></div></div>'; }).join('');
+    Array.prototype.forEach.call(box.children, function(r, k){ grpPlace(r, k, GRP_IH); });
+    void box.offsetWidth; grpBuilt = true;
+  }
+  box.style.height = (arr.length * GRP_IH) + 'px';
+  arr.forEach(function(o, k){
+    const r = box.querySelector('[data-g="' + o.id + '"]'); if(!r) return;
+    r.className = 'grp-row race ind' + (o.rank && o.rank <= 3 ? ' r' + o.rank : '');
+    grpPlace(r, k, GRP_IH);
+    r.querySelector('.grp-no').textContent = o.rank || '-';
+    r.querySelector('.grp-nm').textContent = o.name;
+    r.querySelector('.grp-av').textContent = o.vd ? '무효' : srDur(o.m);
+    r.querySelector('.grp-fill').style.width = (!o.vd && mx > 0 ? Math.max(o.m > 0 ? 3 : 0, o.m / mx * 100) : 0) + '%';
+  });
+}
+function grpDraw(){ if(grpMode === 'ind') grpDrawInd(); else grpDrawGrp(); }
+function grpLoadPrior(){
+  if(grpPrior || grpPriorLoading) return; grpPriorLoading = true;
+  db.ref('studyRoom').once('value').then(function(snap){
+    const all = snap.val() || {}, today = srToday(), sum = {};
+    Object.keys(all).forEach(function(d){
+      if(d >= today) return;
+      const day = all[d] || {};
+      Object.keys(day).forEach(function(sid){ if(day[sid] && day[sid].void) return; sum[sid] = (sum[sid] || 0) + srStudyMin(srSegsOfEntry(day[sid])); });
+    });
+    grpPrior = sum; grpPriorLoading = false; grpBuilt = false; if(grpOverlay.classList.contains('open')) grpDraw();
+  }).catch(function(e){ grpPriorLoading = false; console.error('grp prior error', e); });
+}
+function grpHead(){
+  const today = srToday(), md = today.slice(5).replace('-', '/');
+  document.getElementById('grpTitle').textContent = grpMode === 'ind' ? '개인별 공부 시간' : '분단별 공부 시간';
+  document.getElementById('grpSub').textContent = grpMode === 'ind'
+    ? (grpScope === 'total' ? '오늘까지 누적(오늘 포함) 공부 시간 순 · 실시간' : '오늘(' + md + ') 공부 시간 순 · 실시간')
+    : '오늘(' + md + ') 1인당 평균 시간 순 · 실시간';
+  const both = grpCanGrp() && grpCanInd();
+  document.getElementById('grpTabs').style.display = both ? 'block' : 'none';
+  document.getElementById('grpScope').style.display = grpMode === 'ind' ? 'block' : 'none';
+  Array.prototype.forEach.call(document.querySelectorAll('#grpTabs button'), function(b){ b.className = b.getAttribute('data-gm') === grpMode ? 'on' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('#grpScope button'), function(b){ b.className = b.getAttribute('data-gs') === grpScope ? 'on' : ''; });
+}
+function grpSetMode(m, sc){
+  if(m) grpMode = m; if(sc) grpScope = sc;
+  if(grpMode === 'ind' && grpScope === 'total') grpLoadPrior();
+  grpBuilt = false; grpHead(); grpDraw();
 }
 function grpClose(){
   grpOverlay.classList.remove('open');
   if(grpRef){ grpRef.off(); grpRef = null; }
   if(grpTimer){ clearInterval(grpTimer); grpTimer = null; }
 }
-async function grpOpen(){
+/* 공개 설정이 바뀌면: 지금 보던 탭이 꺼졌으면 다른 탭으로, 둘 다 꺼졌으면 닫기 */
+function grpSync(){
+  updateGroupIcon();
+  if(!grpOverlay.classList.contains('open')) return;
+  if(!grpCanGrp() && !grpCanInd()){ grpClose(); return; }
+  if(grpMode === 'grp' && !grpCanGrp()) grpSetMode('ind'); else if(grpMode === 'ind' && !grpCanInd()) grpSetMode('grp'); else grpHead();
+}
+async function grpOpen(mode){
+  if(typeof mode !== 'string') mode = null;
   const today = srToday();
-  document.getElementById('grpSub').textContent = '오늘(' + today.slice(5).replace('-', '/') + ') 1인당 평균 시간 순 · 실시간';
+  grpMode = (mode === 'ind' && grpCanInd()) ? 'ind' : (mode === 'grp' && grpCanGrp()) ? 'grp' : (grpCanGrp() ? 'grp' : 'ind');
+  grpScope = 'today';
+  grpHead();
   document.getElementById('grpList').innerHTML = '<p class="grp-in">불러오는 중...</p>';
   grpBuilt = false; grpDay = {};
   grpOverlay.classList.add('open');
@@ -2379,12 +2483,17 @@ async function grpOpen(){
   if(grpTimer) clearInterval(grpTimer);
   grpTimer = setInterval(grpDraw, 20000);
 }
-document.getElementById('groupIconBtn').addEventListener('click', grpOpen);
+document.getElementById('groupIconBtn').addEventListener('click', function(){ grpOpen(); });
 document.getElementById('closeGrpOverlay').addEventListener('click', grpClose);
-grpOverlay.addEventListener('click', function(e){ if(e.target === grpOverlay) grpClose(); });
+grpOverlay.addEventListener('click', function(e){
+  if(e.target === grpOverlay){ grpClose(); return; }
+  const gm = e.target.getAttribute && e.target.getAttribute('data-gm'), gs = e.target.getAttribute && e.target.getAttribute('data-gs');
+  if(gm) grpSetMode(gm); else if(gs) grpSetMode(null, gs);
+});
 function grpAttachListener(){
-  db.ref('config/studyGroups').on('value', function(snap){ grpMap = snap.val() || {}; updateGroupIcon(); });
-  db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); updateGroupIcon(); if(!grpShow) grpClose(); });
+  db.ref('config/studyGroups').on('value', function(snap){ grpMap = snap.val() || {}; grpSync(); });
+  db.ref('config/studyGroupShow').on('value', function(snap){ grpShow = !!snap.val(); grpSync(); });
+  db.ref('config/studyIndShow').on('value', function(snap){ grpIndShow = !!snap.val(); grpSync(); });
 }
 
 /* ---------- 협동 퍼즐 (진짜 퍼즐 모양 조각을 끌어다 판에 놓고, 이름을 눌러 기회를 쓰며 확정) ----------
