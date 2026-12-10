@@ -20,13 +20,10 @@
 <script src="firebase.js"></script>
 
 <style>
-  /* 스크롤바: 가늘고 연한 분홍 알약 모양 (크롬 계열 / 파이어폭스) */
-  ::-webkit-scrollbar{ width:8px; height:8px; }
-  ::-webkit-scrollbar-track{ background:transparent; }
-  ::-webkit-scrollbar-thumb{ background:rgba(247,143,179,.45); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
-  ::-webkit-scrollbar-thumb:hover{ background:rgba(247,143,179,.75); background-clip:padding-box; }
-  ::-webkit-scrollbar-corner{ background:transparent; }
-  @supports (-moz-appearance:none){ *{ scrollbar-width:thin; scrollbar-color:rgba(247,143,179,.5) transparent; } }
+  /* 스크롤바는 숨김 (터치·마우스 휠 스크롤은 그대로 됨) */
+  ::-webkit-scrollbar{ display:none; width:0; height:0; }
+  *{ -ms-overflow-style:none; }
+  @supports (-moz-appearance:none){ *{ scrollbar-width:none; } }
 
   /* 넥슨 메이플스토리 Bold — fonts/ 폴더에 파일을 두면 그걸 먼저 쓰고, 없으면 CDN(fonts-archive)에서 불러옴. 둘 다 안 되면 주아체로 대체 */
   @font-face{ font-family:'MapleStory'; src:url('fonts/Maplestory-Bold.woff2') format('woff2'), url('fonts/Maplestory-Bold.woff') format('woff'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff2') format('woff2'), url('https://cdn.jsdelivr.net/gh/fonts-archive/Maplestory/Maplestory-Bold.woff') format('woff'); font-weight:700; font-style:normal; font-display:swap; }
@@ -438,10 +435,8 @@
   .gm-tabs{ text-align:center; margin:20px 0 6px; }
   .gm-tab{ border:none; background:#fff; color:var(--muted); font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:16px; padding:8px 26px; margin:0 4px; border-radius:999px; cursor:pointer; box-shadow:0 2px 6px rgba(160,140,190,0.2); }
   .gm-tab.on{ background:var(--pink); color:var(--text); }
-  .gm-box{ scrollbar-width:thin; scrollbar-color:#f3c3d6 transparent; }
-  .gm-box::-webkit-scrollbar{ width:8px; }
-  .gm-box::-webkit-scrollbar-track{ background:transparent; margin:22px 0; }
-  .gm-box::-webkit-scrollbar-thumb{ background:#f3c3d6; border-radius:8px; }
+  .gm-box{ scrollbar-width:none; }
+  .gm-box::-webkit-scrollbar{ display:none; width:0; }
   .gm-section{ font-family:'MapleStory','Jua',sans-serif; font-size:17px; color:var(--text); margin:22px 0 10px; }
   .gm-section::before{ content:''; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--pink-deep); margin-right:8px; }
   #gameNameGrid{ text-align:center; }
