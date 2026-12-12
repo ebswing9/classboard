@@ -169,6 +169,24 @@
   .btn.secondary{ background:var(--sky); color:var(--sky-text); }
   .btn.danger{ background:var(--danger-soft); color:var(--danger-text); }
   .msg{ font-size:12.5px; color:var(--primary); margin-left:6px; font-weight:600; }
+
+  .pba-grp{ border-bottom:1px solid var(--border); padding:8px 0 6px; }
+  .pba-grp:last-child{ border-bottom:none; }
+  .pba-gh{ display:flex; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:700; }
+  .pba-gh .t{ font-size:12px; color:var(--muted); font-weight:600; margin-left:6px; }
+  .pba-gh .sp{ flex:1; }
+  .pba-it{ display:flex; align-items:center; flex-wrap:wrap; padding:5px 0 5px 10px; font-size:13.5px; font-weight:600; }
+  .pba-it .t{ font-size:12px; color:var(--muted); margin-left:8px; font-weight:600; }
+  .pba-it .sp{ flex:1; }
+  .pba-b{ border:none; border-radius:11px; padding:5px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-left:6px; background:var(--sky); color:var(--sky-text); }
+  .pba-b.gray{ background:#f1f3f6; color:#8a97a8; }
+  .pba-prz{ display:flex; align-items:flex-end; flex-wrap:wrap; margin-bottom:8px; }
+  .pba-prz .f{ margin:0 8px 6px 0; }
+  .pba-prz .f label{ display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:3px; }
+  .pba-prz input, .pba-prz select{ padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; font-size:13.5px; font-family:inherit; background:#fff; }
+  .pba-prz .nm{ width:140px; } .pba-prz .ty{ width:118px; } .pba-prz .nu{ width:70px; }
+  .pba-sum{ font-size:13px; font-weight:700; margin:8px 0; color:var(--primary-text); }
+  .pba-sum.bad{ color:#d6457f; }
   .hint{ font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
   .divider{ height:1px; background:var(--border); margin:18px 0; }
 
@@ -652,6 +670,7 @@
       <div class="tabs subtabs">
         <button class="tab-btn active" data-subtab="penguin">펭귄 러너</button>
         <button class="tab-btn" data-subtab="puzzle">퍼즐</button>
+        <button class="tab-btn" data-subtab="prize">뽑기판</button>
       </div>
       <div class="tab-panel active" id="subtab-penguin">
         <div class="section">
@@ -790,6 +809,51 @@
           </div>
           <button class="btn secondary" id="pzHintBtn">무작위 조각 맞춰 주기</button>
           <button class="btn danger" id="pzClearBtn" style="margin-left:8px;">퍼즐 지우기</button>
+        </div>
+      </div>
+      <div class="tab-panel" id="subtab-prize">
+        <div class="section">
+          <h3>뽑기판 현황</h3>
+          <div class="publish-row" style="margin-bottom:10px;">
+            <span>대시보드에 뽑기판 버튼 보이기</span>
+            <button class="publish-btn off" id="pbaToggle">꺼짐</button>
+          </div>
+          <p class="hint" style="margin-top:-2px;">켜면 대시보드 출결 패널에 뽑기판 버튼이 나타나요. 꺼두면 학생 화면에는 아무것도 안 보여요. 예약은 칠판에서만 할 수 있어요.</p>
+          <div id="pbaStatus" class="hint" style="font-weight:700; color:var(--text);"></div>
+          <span class="msg" id="pbaMsg"></span>
+        </div>
+        <div class="section">
+          <h3>뜯기 대기 <span id="pbaRsvCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
+          <div id="pbaRsv"></div>
+          <div style="margin-top:10px;"><button class="btn" id="pbaTearSel">선택한 칸 뜯기</button> <button class="btn secondary" id="pbaTearAll">전체 뜯기</button></div>
+        </div>
+        <div class="section">
+          <h3>지급 대기 <span id="pbaGiftCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
+          <div id="pbaGifts"></div>
+        </div>
+        <div class="section">
+          <h3>지급 기록</h3>
+          <div id="pbaDone"></div>
+        </div>
+        <div class="section">
+          <h3>뽑기 기회 주기</h3>
+          <div id="pbaGiveList"></div>
+          <div class="field" style="margin-top:10px; max-width:160px;"><label>횟수 (마이너스는 회수)</label><input type="number" id="pbaGiveN" value="1" min="-99" max="99"></div>
+          <button class="btn" id="pbaGiveBtn">선택한 학생에게 주기</button>
+        </div>
+        <div class="section">
+          <h3>새 판 열기</h3>
+          <div style="display:flex; flex-wrap:wrap;">
+            <div class="field" style="width:130px; margin-right:10px;"><label>칸 수</label><input type="number" id="pbaCells" value="100" min="1" max="400"></div>
+            <div class="field" style="width:130px; margin-right:10px;"><label>구매 가격(점)</label><input type="number" id="pbaPrice" placeholder="구매 불가"></div>
+            <div class="field" style="width:130px; margin-right:10px;"><label>한 판당 한도</label><input type="number" id="pbaLim1" placeholder="제한 없음"></div>
+            <div class="field" style="width:130px;"><label>하루 한도</label><input type="number" id="pbaLim2" placeholder="제한 없음"></div>
+          </div>
+          <p class="hint" style="margin-top:-6px;">비우면 가격은 구매 불가, 한도는 제한 없음</p>
+          <div id="pbaPrz" style="margin-top:10px;"></div>
+          <div><button class="btn secondary" id="pbaAddPrz" type="button">+ 상품 추가</button> <button class="btn secondary" id="pbaFillNo" type="button">남는 칸을 꽝으로</button></div>
+          <div class="pba-sum" id="pbaSum"></div>
+          <button class="btn" id="pbaNewBtn">새 판 열기</button>
         </div>
       </div>
     </div>
@@ -1797,6 +1861,7 @@ async function initAdmin(){
   await loadGameSettings();
   await renderGameAdmin();
   bindGameListeners();
+  pbaInit();
   bindSurveyListeners();
   bindVoteListeners();
   bindImgShareListeners();
@@ -3865,6 +3930,196 @@ async function gameAllowedLoaderA(limit){
     return n;
   };
 }
+
+/* ---------- 뽑기판 ----------
+   config/prizeBoard = {id, open, cells, price, lim1, lim2} / prizeDefs/{id} = [{n,t,c,p}]
+   prizeSlots/{id}/{칸} = {state:'pend'|'open', sid, name, buy, cost, day, seq, prize?, type?, pts?}
+   prizeChances/{sid}, prizeUse/{id}/{sid}, prizeDay/{날짜}/{sid}, prizeGifts/{키} = {bid, idx, sid, name, prize, at, done?, doneAt?}
+   상품은 '뜯기' 순간 남은 상품 중에서 무작위로 정해진다(예약 단계에는 상품 정보가 없음). */
+let pba = { cfg:null, slots:{}, slotsRef:null, gifts:{}, chances:{}, roster:[], rows:[{n:'', t:'real', c:1, p:''}, {n:'꽝', t:'no', c:0, p:''}], busy:false };
+function pbaFlash(t){ const m = document.getElementById('pbaMsg'); m.textContent = t; clearTimeout(pbaFlash._t); pbaFlash._t = setTimeout(function(){ m.textContent = ''; }, 3200); }
+function pbaNum(id){ const v = document.getElementById(id).value.trim(); if(v === '') return null; const n = parseInt(v, 10); return n >= 0 ? n : null; }
+function pbaRenderStatus(){
+  const c = pba.cfg, btn = document.getElementById('pbaToggle'), st = document.getElementById('pbaStatus');
+  if(!(c && c.id)){ btn.textContent = '판 없음'; btn.className = 'publish-btn off'; st.textContent = ''; return; }
+  btn.textContent = c.open ? '켜짐' : '꺼짐'; btn.className = 'publish-btn ' + (c.open ? 'on' : 'off');
+  let op = 0, pc = 0; Object.keys(pba.slots).forEach(function(k){ if(pba.slots[k].state === 'open') op++; else pc++; });
+  const lim = []; if(c.lim1 != null) lim.push('한 판 ' + c.lim1 + '번'); if(c.lim2 != null) lim.push('하루 ' + c.lim2 + '번');
+  st.textContent = '전체 ' + c.cells + '칸 · 뜯음 ' + op + ' · 대기 ' + pc + ' · 남음 ' + (c.cells - op - pc) + (c.price != null ? ' · 구매 ' + c.price + '점' : ' · 구매 불가') + (lim.length ? ' · ' + lim.join(' · ') : '');
+}
+function pbaRenderRsv(){
+  const by = {}, order = []; let n = 0;
+  Object.keys(pba.slots).forEach(function(k){ const c = pba.slots[k]; if(c.state === 'pend'){ n++; if(!by[c.sid]){ by[c.sid] = []; order.push(c.sid); } by[c.sid].push(parseInt(k, 10)); } });
+  order.forEach(function(sid){ by[sid].sort(function(a, b){ return a - b; }); });
+  order.sort(function(a, b){ return pba.slots[by[a][0]].seq - pba.slots[by[b][0]].seq; });
+  let h = '';
+  order.forEach(function(sid){
+    const list = by[sid], nm = pba.slots[list[0]].name;
+    h += '<div class="pba-grp"><div class="pba-gh">' + escapeHtml(nm) + '<span class="t">' + list.length + '칸</span><span class="sp"></span><button class="pba-b" type="button" data-ga="' + sid + '">모두 뜯기</button><button class="pba-b gray" type="button" data-gv="' + sid + '">모두 무효</button></div>';
+    list.forEach(function(i){
+      const c = pba.slots[i];
+      h += '<div class="pba-it"><label class="cute-checkbox" style="margin-right:8px;"><input type="checkbox" class="pba-ck" data-i="' + i + '"><span class="box"><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></label><b>' + (i + 1) + '번 칸</b><span class="t">' + (c.buy ? c.cost + '점 구매' : '기회 사용') + '</span><span class="sp"></span><button class="pba-b" type="button" data-o="' + i + '">뜯기</button><button class="pba-b gray" type="button" data-v="' + i + '">무효</button></div>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('pbaRsv').innerHTML = h || '<p class="hint">없음</p>';
+  document.getElementById('pbaRsvCnt').textContent = n ? n + '건' : '';
+}
+function pbaRenderGifts(){
+  const keys = Object.keys(pba.gifts).sort(function(a, b){ return (pba.gifts[a].at || 0) - (pba.gifts[b].at || 0); });
+  const pend = keys.filter(function(k){ return !pba.gifts[k].done; }), done = keys.filter(function(k){ return pba.gifts[k].done; }).reverse().slice(0, 60);
+  function tm(t){ const d = new Date(t || 0); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  document.getElementById('pbaGiftCnt').textContent = pend.length ? pend.length + '건' : '';
+  document.getElementById('pbaGifts').innerHTML = pend.length ? pend.map(function(k){ const g = pba.gifts[k]; return '<div class="pba-it"><b>' + escapeHtml(g.name) + '</b> · ' + escapeHtml(g.prize) + '<span class="t">' + (g.idx + 1) + '번 · ' + tm(g.at) + '</span><span class="sp"></span><button class="pba-b" type="button" data-gd="' + k + '">지급 완료</button></div>'; }).join('') : '<p class="hint">없음</p>';
+  document.getElementById('pbaDone').innerHTML = done.length ? done.map(function(k){ const g = pba.gifts[k]; return '<div class="pba-it"><b>' + escapeHtml(g.name) + '</b> · ' + escapeHtml(g.prize) + '<span class="t">' + tm(g.at) + ' 뽑음 → ' + tm(g.doneAt) + ' 지급</span><span class="sp"></span><button class="pba-b gray" type="button" data-gu="' + k + '">되돌리기</button></div>'; }).join('') : '<p class="hint">없음</p>';
+}
+function pbaRenderGive(){
+  const prev = {}; Array.prototype.forEach.call(document.querySelectorAll('#pbaGiveList .pba-gck:checked'), function(c){ prev[c.getAttribute('data-id')] = true; });
+  document.getElementById('pbaGiveList').innerHTML = pba.roster.length ? pba.roster.map(function(s){
+    return '<label class="cute-checkbox-label" style="padding:5px 0;"><span class="cute-checkbox"><input type="checkbox" class="pba-gck" data-id="' + s.id + '"' + (prev[s.id] ? ' checked' : '') + '><span class="box"><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></span>' + escapeHtml(s.name) + ' <span style="color:var(--muted); font-weight:500;">(기회 ' + (pba.chances[s.id] || 0) + '번)</span></label>';
+  }).join('') : '<p class="hint">등록된 학생이 없습니다.</p>';
+}
+/* ---- 새 판 폼 ---- */
+function pbaRowsSum(){ let t = 0; pba.rows.forEach(function(r){ t += (parseInt(r.c, 10) || 0); }); return t; }
+function pbaRenderSum(){
+  const cn = parseInt(document.getElementById('pbaCells').value, 10) || 0, sum = pbaRowsSum(), ok = sum === cn, el = document.getElementById('pbaSum');
+  el.className = 'pba-sum' + (ok ? '' : ' bad');
+  el.textContent = '상품 합계 ' + sum + ' / 칸 수 ' + cn + (ok ? ' ✓' : ' · 개수가 달라요');
+}
+function pbaRenderPrz(){
+  document.getElementById('pbaPrz').innerHTML = pba.rows.map(function(r, k){
+    const lab = k === 0;
+    return '<div class="pba-prz"><div class="f"><label>' + (lab ? '이름' : '&nbsp;') + '</label><input class="nm" data-k="' + k + '" data-f="n" value="' + escapeHtml(r.n) + '"' + (r.t === 'no' ? ' placeholder="꽝"' : '') + '></div>' +
+      '<div class="f"><label>' + (lab ? '종류' : '&nbsp;') + '</label><select class="ty" data-k="' + k + '" data-f="t"><option value="real"' + (r.t === 'real' ? ' selected' : '') + '>선물</option><option value="pt"' + (r.t === 'pt' ? ' selected' : '') + '>포인트 환급</option><option value="no"' + (r.t === 'no' ? ' selected' : '') + '>꽝</option></select></div>' +
+      '<div class="f"><label>' + (lab ? '개수' : '&nbsp;') + '</label><input class="nu" type="number" min="0" data-k="' + k + '" data-f="c" value="' + r.c + '"></div>' +
+      '<div class="f"><label>' + (lab ? '환급 점수' : '&nbsp;') + '</label><input class="nu" type="number" min="1" data-k="' + k + '" data-f="p" value="' + (r.t === 'pt' ? r.p : '') + '"' + (r.t === 'pt' ? '' : ' disabled') + '></div>' +
+      '<div class="f"><label>&nbsp;</label><button class="pba-b gray" type="button" data-dk="' + k + '" style="margin:0;">✕</button></div></div>';
+  }).join('');
+  pbaRenderSum();
+}
+/* ---- 뜯기 / 무효 ---- */
+function pbaPoolKey(t, n, p){ return t + '|' + (t === 'no' ? '꽝' : n) + '|' + (t === 'pt' ? p : 0); }
+async function pbaTear(idx, slotsMap, defs){
+  const cfg = pba.cfg, ref = db.ref('prizeSlots/' + cfg.id + '/' + idx);
+  const cur = slotsMap[idx]; if(!cur || cur.state !== 'pend') return null;
+  const used = {}; Object.keys(slotsMap).forEach(function(k){ const c = slotsMap[k]; if(c.state === 'open') used[pbaPoolKey(c.type, c.prize, c.pts)] = (used[pbaPoolKey(c.type, c.prize, c.pts)] || 0) + 1; });
+  const pool = [];
+  defs.forEach(function(d){ const key = pbaPoolKey(d.t, d.n, d.p), c = parseInt(d.c, 10) || 0, u = used[key] || 0, left = c - u; used[key] = Math.max(0, u - c); for(let q = 0; q < left; q++) pool.push(d); });
+  if(!pool.length) return { err:'상품 소진' };
+  const pz = pool[Math.floor(Math.random() * pool.length)];
+  const prize = pz.t === 'no' ? '꽝' : (pz.t === 'pt' ? '포인트 ' + pz.p + '점' : pz.n);
+  await ref.once('value');
+  const r = await ref.transaction(function(c){ return (c && c.state === 'pend') ? { state:'open', sid:c.sid, name:c.name, buy:c.buy, cost:c.cost, day:c.day, seq:c.seq, at:c.at, prize:prize, type:pz.t, pts:(pz.t === 'pt' ? (parseInt(pz.p, 10) || 0) : 0), openedAt:Date.now() } : undefined; });
+  if(!r.committed) return null;
+  const done = r.snapshot.val(); slotsMap[idx] = done;
+  if(pz.t === 'pt' && done.pts > 0){ await awardPoints(done.sid, done.pts); db.ref('pointLog/' + done.sid).push({ delta: done.pts, reason: '뽑기판 ' + (idx + 1) + '번 칸 ' + prize, at: Date.now() }); }
+  if(pz.t === 'real') db.ref('prizeGifts').push({ bid: cfg.id, idx: idx, sid: done.sid, name: done.name, prize: prize, at: Date.now(), done: false });
+  return { name: done.name, prize: prize };
+}
+async function pbaTearMany(list){
+  if(!list.length || pba.busy || !(pba.cfg && pba.cfg.id)) return;
+  pba.busy = true;
+  try{
+    const defs = (await db.ref('prizeDefs/' + pba.cfg.id).once('value')).val() || [];
+    const slotsMap = (await db.ref('prizeSlots/' + pba.cfg.id).once('value')).val() || {};
+    let ok = 0, last = null, err = null;
+    for(let k = 0; k < list.length; k++){ const r = await pbaTear(list[k], slotsMap, Array.isArray(defs) ? defs : Object.keys(defs).map(function(x){ return defs[x]; })); if(r && r.err){ err = r.err; break; } if(r){ ok++; last = r; } }
+    pbaFlash(err ? (ok + '칸 뜯음 · ' + err) : (ok === 1 && last ? last.name + ' → ' + last.prize : ok + '칸 뜯음'));
+  }catch(e){ console.error('prize tear error', e); pbaFlash('오류'); }
+  pba.busy = false;
+}
+async function pbaVoid(idx){
+  const cfg = pba.cfg, ref = db.ref('prizeSlots/' + cfg.id + '/' + idx);
+  const snap = await ref.once('value'), cur = snap.val(); if(!cur || cur.state !== 'pend') return false;
+  const r = await ref.transaction(function(c){ return (c && c.state === 'pend') ? null : undefined; });
+  if(!r.committed) return false;
+  if(cur.buy){ await awardPoints(cur.sid, cur.cost); db.ref('pointLog/' + cur.sid).push({ delta: cur.cost, reason: '뽑기판 ' + (idx + 1) + '번 칸 예약 무효', at: Date.now() }); }
+  else await db.ref('prizeChances/' + cur.sid).transaction(function(c){ return (c || 0) + 1; });
+  await db.ref('prizeUse/' + cfg.id + '/' + cur.sid).transaction(function(c){ return Math.max(0, (c || 0) - 1); });
+  if(cur.day) await db.ref('prizeDay/' + cur.day + '/' + cur.sid).transaction(function(c){ return Math.max(0, (c || 0) - 1); });
+  return true;
+}
+function pbaSlotsAttach(){
+  if(pba.slotsRef){ pba.slotsRef.off(); pba.slotsRef = null; } pba.slots = {};
+  if(!(pba.cfg && pba.cfg.id)){ pbaRenderStatus(); pbaRenderRsv(); return; }
+  pba.slotsRef = db.ref('prizeSlots/' + pba.cfg.id);
+  pba.slotsRef.on('value', function(snap){ pba.slots = snap.val() || {}; pbaRenderStatus(); pbaRenderRsv(); });
+}
+function pbaInit(){
+  db.ref('config/prizeBoard').on('value', function(snap){ const prev = pba.cfg; pba.cfg = snap.val(); if(!prev || !pba.cfg || prev.id !== pba.cfg.id) pbaSlotsAttach(); else pbaRenderStatus(); });
+  db.ref('prizeGifts').on('value', function(snap){ pba.gifts = snap.val() || {}; pbaRenderGifts(); });
+  db.ref('prizeChances').on('value', function(snap){ pba.chances = snap.val() || {}; pbaRenderGive(); });
+  db.ref('roster').on('value', async function(){ pba.roster = await getRosterList(); pbaRenderGive(); });
+  pbaRenderPrz();
+  document.getElementById('pbaToggle').addEventListener('click', async function(){
+    if(!(pba.cfg && pba.cfg.id)){ pbaFlash('먼저 새 판을 열어 주세요'); return; }
+    await db.ref('config/prizeBoard/open').set(!pba.cfg.open);
+  });
+  document.getElementById('pbaRsv').addEventListener('click', async function(e){
+    const t = e.target, g = function(a){ return t.getAttribute && t.getAttribute(a); };
+    if(g('data-o') !== null && g('data-o') !== undefined){ await pbaTearMany([parseInt(g('data-o'), 10)]); return; }
+    if(g('data-v') !== null && g('data-v') !== undefined){ const i = parseInt(g('data-v'), 10); const ok = await pbaVoid(i); pbaFlash(ok ? (i + 1) + '번 무효 (돌려줌)' : '이미 처리됐어요'); return; }
+    if(g('data-ga')){ const sid = g('data-ga'); const list = Object.keys(pba.slots).filter(function(k){ return pba.slots[k].state === 'pend' && pba.slots[k].sid === sid; }).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; }); await pbaTearMany(list); return; }
+    if(g('data-gv')){
+      const sid = g('data-gv'); const list = Object.keys(pba.slots).filter(function(k){ return pba.slots[k].state === 'pend' && pba.slots[k].sid === sid; }).map(function(k){ return parseInt(k, 10); });
+      if(!list.length || !confirm('이 학생의 대기 ' + list.length + '칸을 모두 무효로 할까요?\n점수·기회는 돌려줘요.')) return;
+      let c = 0; for(let k = 0; k < list.length; k++){ if(await pbaVoid(list[k])) c++; } pbaFlash(c + '칸 무효 (돌려줌)'); return;
+    }
+  });
+  document.getElementById('pbaTearSel').addEventListener('click', async function(){
+    const list = Array.prototype.map.call(document.querySelectorAll('#pbaRsv .pba-ck:checked'), function(c){ return parseInt(c.getAttribute('data-i'), 10); }).sort(function(a, b){ return a - b; });
+    if(!list.length){ pbaFlash('칸을 체크하세요'); return; } await pbaTearMany(list);
+  });
+  document.getElementById('pbaTearAll').addEventListener('click', async function(){
+    const list = Object.keys(pba.slots).filter(function(k){ return pba.slots[k].state === 'pend'; }).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; });
+    if(!list.length){ pbaFlash('대기 없음'); return; }
+    if(!confirm('대기 ' + list.length + '칸을 모두 뜯을까요?')) return; await pbaTearMany(list);
+  });
+  document.getElementById('pbaGifts').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-gd'); if(k) await db.ref('prizeGifts/' + k).update({ done: true, doneAt: Date.now() }); });
+  document.getElementById('pbaDone').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-gu'); if(k && confirm('지급 대기로 되돌릴까요?')) await db.ref('prizeGifts/' + k).update({ done: false, doneAt: null }); });
+  document.getElementById('pbaGiveBtn').addEventListener('click', async function(){
+    const ids = Array.prototype.map.call(document.querySelectorAll('#pbaGiveList .pba-gck:checked'), function(c){ return c.getAttribute('data-id'); });
+    const n = parseInt(document.getElementById('pbaGiveN').value, 10) || 0;
+    if(!ids.length || !n){ pbaFlash(!ids.length ? '학생을 선택하세요' : '횟수를 입력하세요'); return; }
+    for(let k = 0; k < ids.length; k++) await db.ref('prizeChances/' + ids[k]).transaction(function(c){ return Math.max(0, (c || 0) + n); });
+    pbaFlash(ids.length + '명 ' + (n > 0 ? '+' : '') + n + '번');
+    Array.prototype.forEach.call(document.querySelectorAll('#pbaGiveList .pba-gck'), function(c){ c.checked = false; });
+  });
+  // 새 판 폼
+  document.getElementById('pbaCells').addEventListener('input', pbaRenderSum);
+  document.getElementById('pbaPrz').addEventListener('input', function(e){
+    const k = e.target.getAttribute('data-k'), f = e.target.getAttribute('data-f'); if(k === null || !f) return;
+    if(f === 't') return; pba.rows[parseInt(k, 10)][f] = (f === 'n') ? e.target.value : (e.target.value === '' ? '' : parseInt(e.target.value, 10)); pbaRenderSum();
+  });
+  document.getElementById('pbaPrz').addEventListener('change', function(e){
+    const k = e.target.getAttribute('data-k'), f = e.target.getAttribute('data-f'); if(k === null || f !== 't') return;
+    const r = pba.rows[parseInt(k, 10)]; r.t = e.target.value; if(r.t === 'pt' && !r.p) r.p = 5; if(r.t === 'no') r.n = '꽝'; pbaRenderPrz();
+  });
+  document.getElementById('pbaPrz').addEventListener('click', function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-dk'); if(k !== null && k !== undefined && k !== ''){ pba.rows.splice(parseInt(k, 10), 1); pbaRenderPrz(); } });
+  document.getElementById('pbaAddPrz').addEventListener('click', function(){ pba.rows.push({ n:'', t:'real', c:1, p:'' }); pbaRenderPrz(); });
+  document.getElementById('pbaFillNo').addEventListener('click', function(){
+    const cn = parseInt(document.getElementById('pbaCells').value, 10) || 0; let rest = cn - pbaRowsSum(); if(rest <= 0){ pbaFlash('채울 칸이 없어요'); return; }
+    let row = null; pba.rows.forEach(function(r){ if(r.t === 'no') row = r; });
+    if(row) row.c = (parseInt(row.c, 10) || 0) + rest; else pba.rows.push({ n:'꽝', t:'no', c:rest, p:'' });
+    pbaRenderPrz();
+  });
+  document.getElementById('pbaNewBtn').addEventListener('click', async function(){
+    const cn = parseInt(document.getElementById('pbaCells').value, 10) || 0;
+    if(cn < 1 || cn > 400){ pbaFlash('칸 수는 1~400'); return; }
+    if(pbaRowsSum() !== cn){ pbaFlash('상품 합계와 칸 수가 달라요'); return; }
+    const defs = []; let bad = null;
+    pba.rows.forEach(function(r){ const c = parseInt(r.c, 10) || 0; if(c <= 0) return; if(r.t === 'real' && !String(r.n).trim()) bad = '선물 이름을 입력하세요'; if(r.t === 'pt' && !(parseInt(r.p, 10) > 0)) bad = '환급 점수를 입력하세요'; defs.push({ n: r.t === 'no' ? '꽝' : String(r.n).trim(), t: r.t, c: c, p: r.t === 'pt' ? parseInt(r.p, 10) : 0 }); });
+    if(bad){ pbaFlash(bad); return; }
+    const price = pbaNum('pbaPrice'), lim1 = pbaNum('pbaLim1'), lim2 = pbaNum('pbaLim2');
+    if(price != null){ for(let k = 0; k < defs.length; k++){ if(defs[k].t === 'pt' && defs[k].p > price && !confirm('환급 점수(' + defs[k].p + '점)가 구매 가격(' + price + '점)보다 커요.\n포인트를 노리고 반복해서 살 수 있어요. 그래도 만들까요?')) return; } }
+    if(pba.cfg && pba.cfg.id){ let pc = 0; Object.keys(pba.slots).forEach(function(k){ if(pba.slots[k].state === 'pend') pc++; }); if(!confirm('새 판을 열면 지금 판은 닫혀요.' + (pc ? '\n뜯기 대기 ' + pc + '칸이 남아 있어요(점수·기회는 돌려주지 않아요).' : '') + '\n계속할까요?')) return; }
+    const id = String(Date.now());
+    await db.ref('prizeDefs/' + id).set(defs);
+    await db.ref('config/prizeBoard').set({ id: id, open: !!(pba.cfg && pba.cfg.open), cells: cn, price: price, lim1: lim1, lim2: lim2, createdAt: Date.now() });
+    pbaFlash('새 판을 열었어요');
+  });
+}
+
 async function renderGameAdmin(){
   const today = todayStr();
   const [dailySnap, bestSnap, playsSnap, limSnap, roster, rewardedSnap, logSnap] = await Promise.all([

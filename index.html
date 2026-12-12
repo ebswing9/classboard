@@ -299,9 +299,9 @@
 
   /* 펭귄 게임 */
   #gameIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn, #groupIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover, #groupIconBtn:hover{ transform:scale(1.08); }
-  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active, #groupIconBtn:active{ transform:scale(0.92); }
+  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn, #groupIconBtn, #pbIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
+  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover, #groupIconBtn:hover, #pbIconBtn:hover{ transform:scale(1.08); }
+  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active, #groupIconBtn:active, #pbIconBtn:active{ transform:scale(0.92); }
 
   #grpOverlay{ position:fixed; top:0; right:0; bottom:0; left:0; z-index:300; background:rgba(74,68,88,0.55); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #grpOverlay.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
@@ -482,6 +482,84 @@
   .gm-confetti{ position:fixed; top:0; left:0; width:10px; height:10px; z-index:5300; pointer-events:none; opacity:1; transition:transform 1.5s cubic-bezier(.15,.7,.3,1), opacity 1.5s ease-in; }
 
   /* 포인트 축하 토스트 */
+
+  /* ===== 뽑기판 ===== */
+  #pbOverlay, #pbPop{ position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(74,68,88,0.5); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
+  #pbOverlay{ z-index:300; } #pbPop{ z-index:310; background:rgba(74,68,88,0.38); }
+  #pbOverlay.open, #pbPop.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
+  #pbOverlay .pb-box{ position:relative; background:#fff; border-radius:28px; width:94vw; max-width:860px; min-width:300px; max-height:94vh; overflow-y:auto; overflow-x:hidden; box-shadow:0 14px 40px rgba(120,100,160,.16); }
+  .pb-band{ background:#eef6fc; padding:22px 26px 16px; }
+  .pb-band h2{ margin:0 0 12px; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:26px; color:#4a4458; }
+  .pb-x{ position:absolute; top:16px; right:18px; width:32px; height:32px; border-radius:50%; border:none; background:#fff; color:#a79fc0; font-size:15px; cursor:pointer; padding:0; }
+  .pb-prog{ overflow:hidden; font-size:13px; font-weight:800; color:#4c7ba8; }
+  .pb-prog b{ font:inherit; margin:0 4px 0 6px; }
+  .pb-prog span{ color:#7f93aa; margin-left:8px; }
+  .pb-bar{ height:10px; border-radius:6px; background:#fff; margin-top:9px; overflow:hidden; }
+  .pb-bar i{ display:block; height:100%; border-radius:6px; background:#a9d2f0; -webkit-transition:width .6s ease; transition:width .6s ease; }
+  .pb-inner{ padding:14px 22px 18px; }
+  .pb-wrap{ position:relative; }
+  #pbBoard{ background:#f5f9fd; border-radius:20px; padding:10px 8px 6px; font-size:0; max-height:58vh; overflow-y:auto; box-shadow:inset 0 2px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(70,110,160,.12); }
+  .pb-cell{ display:inline-block; vertical-align:top; width:10%; padding:4px; }
+  .pb-cell .tk{ position:relative; width:100%; padding-top:100%; background:#d3e8f9; border-radius:9px; box-shadow:0 2px 0 #bcd9f1; }
+  .pb-cell .tk > *{ position:absolute; left:0; right:0; }
+  .pb-cell .tk:before, .pb-cell .tk:after{ content:""; position:absolute; top:30%; width:10px; height:10px; margin-top:-5px; border-radius:50%; background:#f5f9fd; z-index:4; }
+  .pb-cell .tk:before{ left:-5px; } .pb-cell .tk:after{ right:-5px; }
+  .pb-cell .stub{ top:0; height:30%; border-bottom:2px dotted #a9cdea; text-align:center; background:#d3e8f9; border-radius:9px 9px 0 0; }
+  .pb-cell .stub em{ position:absolute; left:0; right:0; top:50%; margin-top:-9px; font-style:normal; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:13px; line-height:18px; color:#3b6e9c; }
+  .pb-cell .under{ top:30%; bottom:0; padding:6px 2px 2px; background:#fff; border-radius:0 0 9px 9px; text-align:center; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; -webkit-justify-content:center; justify-content:center; -webkit-align-items:center; align-items:center; z-index:1; overflow:hidden; visibility:hidden; }
+  .pb-cell.open .under, .pb-cell.tear .under{ visibility:visible; box-shadow:inset 0 4px 6px rgba(60,110,160,.22), inset 0 -1px 0 rgba(60,110,160,.05); }
+  .pb-cell.open .under:before, .pb-cell.tear .under:before{ content:""; position:absolute; left:0; right:0; top:-1px; height:6px; background:-webkit-linear-gradient(-45deg,transparent 4px,#d3e8f9 0), -webkit-linear-gradient(45deg,transparent 4px,#d3e8f9 0); background:linear-gradient(-45deg,transparent 4px,#d3e8f9 0), linear-gradient(45deg,transparent 4px,#d3e8f9 0); background-size:8px 8px; background-repeat:repeat-x; z-index:2; }
+  .pb-cell.open .stub{ border-bottom-color:transparent; }
+  .pb-cell .under .pz{ font-size:12px; font-weight:800; line-height:1.15; word-break:keep-all; max-width:100%; }
+  .pb-cell .under .nm{ font-size:10px; font-weight:700; color:#7f93aa; margin-top:3px; max-width:100%; white-space:nowrap; }
+  .pb-cell.t-real .pz{ color:#2b67ad; } .pb-cell.t-pt .pz{ color:#1d8196; } .pb-cell.t-no .pz{ color:#a3b0c2; }
+  .pb-cell .cv{ top:30%; bottom:0; background:#e6f2fc; border-radius:0 0 9px 9px; z-index:2; cursor:pointer; -webkit-transform-origin:0 0; transform-origin:0 0; -webkit-tap-highlight-color:transparent; -webkit-transition:-webkit-transform .15s; transition:transform .15s; }
+  .pb-cell .cv:before{ content:""; position:absolute; left:5px; right:5px; top:5px; bottom:5px; border:1.5px dashed #b7d8f1; border-radius:5px; }
+  .pb-cell .cv .bd{ position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:#fff; box-shadow:0 1px 0 #c3def3; }
+  .pb-cell .cv .bd svg{ position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; }
+  .pb-cell .cv .fold{ position:absolute; right:0; bottom:0; width:0; height:0; border-style:solid; border-width:0 0 15px 15px; border-color:transparent transparent #c3def3 transparent; border-radius:0 0 9px 0; }
+  .pb-cell:not(.open):not(.pend) .cv:hover{ -webkit-transform:translateY(-2px); transform:translateY(-2px); }
+  .pb-cell:not(.open):not(.pend) .cv:active{ -webkit-transform:scale(.96); transform:scale(.96); }
+  .pb-cell.open .cv{ display:none; }
+  .pb-cell.tear .cv{ display:block; pointer-events:none; -webkit-animation:pbTear .75s ease-in forwards; animation:pbTear .75s ease-in forwards; }
+  @-webkit-keyframes pbTear{ 0%{ opacity:1; } 25%{ -webkit-transform:rotate(-7deg); } 100%{ opacity:0; -webkit-transform:translate(14px,60px) rotate(-26deg); } }
+  @keyframes pbTear{ 0%{ opacity:1; } 25%{ transform:rotate(-7deg); } 100%{ opacity:0; transform:translate(14px,60px) rotate(-26deg); } }
+  .pb-cell.pend .cv:before{ border-color:#9fcbee; background:#fff; }
+  .pb-cell.pend .cv .fold{ display:none; }
+  .pb-cell .pnm{ position:absolute; left:7px; right:7px; top:6px; bottom:6px; z-index:1; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; -webkit-justify-content:center; justify-content:center; -webkit-align-items:center; align-items:center; text-align:center; overflow:hidden; }
+  .pb-cell .pnm svg{ display:block; width:9px; height:9px; margin-bottom:2px; }
+  .pb-cell .pnm b{ display:block; max-width:100%; font-weight:800; color:#2b67ad; white-space:nowrap; line-height:1.15; }
+  .pb-hint{ position:absolute; left:0; right:0; bottom:0; height:44px; border:0; padding:0; background:-webkit-linear-gradient(top, rgba(245,249,253,0), rgba(245,249,253,.95)); background:linear-gradient(to bottom, rgba(245,249,253,0), rgba(245,249,253,.95)); border-radius:0 0 20px 20px; cursor:pointer; display:none; z-index:6; }
+  .pb-hint svg{ position:absolute; left:50%; bottom:6px; width:16px; height:16px; margin-left:-8px; }
+  .pb-meta{ margin-top:12px; }
+  .pb-chip{ display:inline-block; font-size:12px; font-weight:800; padding:5px 12px; border-radius:14px; margin:0 6px 4px 0; background:#e8eff7; color:#5b7fa6; }
+  .pb-chip.b{ background:#dcedfb; color:#3b78b5; }
+  #pbPop .pb-pop{ background:#fff; border-radius:26px; width:92vw; max-width:400px; min-width:280px; max-height:90vh; overflow-y:auto; overflow:hidden; text-align:center; box-shadow:0 14px 40px rgba(60,40,100,.25); }
+  #pbPop .pb-pband{ background:#eef6fc; padding:22px 24px 16px; }
+  #pbPop .pb-pband h3{ margin:0; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:22px; color:#4a4458; }
+  #pbPop .pb-pband .ps{ margin-top:6px; font-size:13px; font-weight:700; color:#7f93aa; }
+  #pbPop .pb-pbody{ padding:18px 22px 22px; }
+  #pbPop .pb-names{ font-size:0; margin:0 0 4px; max-height:52vh; overflow-y:auto; }
+  #pbPop .pb-nchip{ display:inline-block; font-family:inherit; font-size:14px; font-weight:800; padding:9px 14px; border-radius:16px; margin:4px; background:#fff; border:2px solid #d3e8f9; color:#4f6d8f; cursor:pointer; }
+  #pbPop .pb-nchip small{ display:block; font-size:10.5px; font-weight:700; color:#8aa3bd; margin-top:1px; }
+  #pbPop .pb-nchip.has{ background:#e4f1fc; border-color:#a9d2f0; color:#2b67ad; } #pbPop .pb-nchip.has small{ color:#6a95c0; }
+  #pbPop .pb-nchip.dim{ opacity:.5; cursor:default; }
+  #pbPop .pb-btns{ margin-top:14px; }
+  #pbPop .pb-btn{ border:none; font-family:inherit; font-size:14px; font-weight:800; padding:10px 22px; border-radius:18px; margin:0 5px; background:#eaf1f8; color:#5b7fa6; cursor:pointer; }
+  #pbPop .pb-btn.pk{ background:#7db8e6; color:#fff; }
+  #pbPop .pb-note{ display:inline-block; background:#e8f2fc; color:#3b78b5; font-weight:800; font-size:12.5px; padding:6px 14px; border-radius:14px; }
+  #pbPop .mt{ width:92px; margin:0 auto 14px; }
+  #pbPop .mts{ background:#d3e8f9; border-radius:9px 9px 0 0; padding:6px 0; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:15px; color:#3b6e9c; border-bottom:2px dotted #a9cdea; }
+  #pbPop .mtb{ background:#e6f2fc; border-radius:0 0 9px 9px; height:56px; position:relative; box-shadow:0 2px 0 #bcd9f1; }
+  #pbPop .mtb:before{ content:""; position:absolute; left:5px; right:5px; top:5px; bottom:5px; border:1.5px dashed #b7d8f1; border-radius:5px; }
+  #pbPop .bd2{ position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:#fff; }
+  #pbPop .bd2 svg{ position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; }
+  #pbPop .pb-tag{ display:inline-block; background:#fff; color:#3b78b5; font-size:12px; font-weight:800; padding:3px 12px; border-radius:12px; margin-bottom:6px; }
+  #pbPop .pb-big{ font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:30px; color:#2b67ad; }
+  #pbPop .pb-who{ font-size:14px; font-weight:700; color:#7f93aa; }
+  #pbToast{ position:fixed; left:50%; bottom:28px; margin-left:-130px; width:260px; text-align:center; background:#fff; color:#3b78b5; font-weight:800; font-size:13.5px; padding:11px 16px; border-radius:18px; box-shadow:0 8px 24px rgba(60,40,100,.22); z-index:330; display:none; }
+  @media (max-width:760px){ .pb-cell{ width:20%; padding:3px; } }
+  @media (max-width:520px){ .pb-band{ padding:18px 16px 14px; } .pb-inner{ padding:12px 10px 14px; } .pb-cell .under .pz{ font-size:10.5px; } .pb-cell .under .nm{ font-size:9px; } .pb-cell .stub em{ font-size:11px; } }
   #pointToast{ position:fixed; top:50%; left:50%; -webkit-transform:translate(-50%,-50%) scale(.6); transform:translate(-50%,-50%) scale(.6); background:linear-gradient(135deg, var(--pink), var(--lav) 55%, var(--sky)); color:var(--text); font-family:'MapleStory','Jua',sans-serif; font-size:20px; padding:20px 36px; border-radius:26px; box-shadow:0 14px 32px rgba(160,140,190,0.4), 0 0 0 3px rgba(255,255,255,0.8); opacity:0; pointer-events:none; -webkit-transition:opacity .3s ease, -webkit-transform .4s cubic-bezier(.3,1.5,.5,1); transition:opacity .3s ease, transform .4s cubic-bezier(.3,1.5,.5,1); z-index:99998; text-align:center; white-space:nowrap; }
   /* ===== 독서실 모드 (점심시간 잠금 화면) — 대시보드와 같은 배경·카드·젤리 타일 ===== */
   #studyOverlay{ display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:9990; overflow-y:auto; -webkit-overflow-scrolling:touch; font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif; color:var(--text);
@@ -672,6 +750,7 @@
             <button id="surveyIconBtn" title="설문">📝</button>
             <button id="voteIconBtn" title="투표">✅</button>
             <button id="imgIconBtn" title="이미지">📌</button>
+            <button id="pbIconBtn" title="뽑기판"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="#7db8e6"/></svg></button>
             <button id="groupIconBtn" title="분단별 공부 시간"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#f78fb3" d="M9 9h6v11H9z"/><path fill="#ffc83d" d="M2.5 13H9v7H2.5z"/><path fill="#79b3ec" d="M15 15h6.5v5H15z"/><path fill="#f78fb3" d="M12 3l1.1 2.3 2.5.3-1.8 1.7.5 2.5L12 8.6 9.7 9.8l.5-2.5-1.8-1.7 2.5-.3z"/></svg></button>
           </div>
           <button class="panel-close" id="panelCloseBtn">✕</button>
@@ -755,6 +834,42 @@
     </div>
   </div>
 </div>
+
+<div id="pbOverlay">
+  <div class="pb-box">
+    <div class="pb-band">
+      <button class="pb-x" id="pbClose" type="button">✕</button>
+      <h2>뽑기판</h2>
+      <div class="pb-prog" id="pbProg"></div>
+      <div class="pb-bar"><i id="pbBarI" style="width:0%"></i></div>
+    </div>
+    <div class="pb-inner">
+      <div class="pb-wrap"><div id="pbBoard"></div><button class="pb-hint" id="pbHint" type="button"><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="#a9c2da" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="pb-meta" id="pbMeta"></div>
+    </div>
+  </div>
+</div>
+<div id="pbPop">
+  <div class="pb-pop">
+    <div id="pbStepName">
+      <div class="pb-pband"><h3>이름 선택</h3><div class="ps" id="pbCellNo"></div></div>
+      <div class="pb-pbody"><div class="pb-names" id="pbNames"></div><div class="pb-btns"><button class="pb-btn" type="button" id="pbNameCancel">취소</button></div></div>
+    </div>
+    <div id="pbStepConf" style="display:none;">
+      <div class="pb-pband"><h3 id="pbCfT"></h3></div>
+      <div class="pb-pbody">
+        <div class="mt"><div class="mts" id="pbCfP"></div><div class="mtb"><span class="bd2"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="#7db8e6"/></svg></span></div></div>
+        <div id="pbCfNote"></div>
+        <div class="pb-btns"><button class="pb-btn" type="button" id="pbCfNo">취소</button><button class="pb-btn pk" type="button" id="pbCfYes">예약</button></div>
+      </div>
+    </div>
+    <div id="pbStepRes" style="display:none;">
+      <div class="pb-pband"><div class="pb-tag">예약 완료</div><div class="pb-big" id="pbRBig"></div></div>
+      <div class="pb-pbody"><div class="pb-who" id="pbRWho"></div><div class="pb-btns"><button class="pb-btn pk" type="button" id="pbRok">확인</button></div></div>
+    </div>
+  </div>
+</div>
+<div id="pbToast"></div>
 
 <div id="grpOverlay">
   <div class="grp-box">
@@ -1130,7 +1245,7 @@ async function srLoadPrior(){
   if(srActive) srRender();
 }
 function srCloseOthers(){
-  ['drawOverlay','surveyOverlay','voteOverlay','imgOverlay','pzPicker','classAlertOverlay'].forEach(function(id){
+  ['drawOverlay','surveyOverlay','voteOverlay','imgOverlay','pzPicker','pbOverlay','pbPop','classAlertOverlay'].forEach(function(id){
     if(id === 'classAlertOverlay') return;                      // 교실 알림은 막지 않음
     const e = document.getElementById(id); if(e) e.classList.remove('open');
   });
@@ -3144,6 +3259,201 @@ function pzConfirmClick(){
 document.getElementById('pzPickerClose').addEventListener('click', function(){ document.getElementById('pzPicker').classList.remove('open'); });
 document.getElementById('pzPicker').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('open'); });
 document.getElementById('pzCloseBtn').addEventListener('click', function(){ pzOverlay.classList.remove('open'); pzStopBoardListener(); pzPending = null; pzDrag = null; });
+
+/* ===== 뽑기판 =====
+   config/prizeBoard = { id, open, cells, price, lim1, lim2 }   (open = 학생에게 공개)
+   prizeSlots/{id}/{칸번호 0~} = { state:'pend'|'open', sid, name, buy, cost, day, seq, prize?, type?:'real'|'pt'|'no', pts? }
+   prizeChances/{sid} = 선생님이 준 기회 / prizeUse/{id}/{sid} = 이 판 예약 횟수 / prizeDay/{날짜}/{sid} = 그날 예약 횟수
+   prizeDefs/{id} = [{n,t,c,p}] / prizeGifts/{키} = 지급 대기·기록
+   예약은 칠판(isBoard)에서만 가능. 상품은 선생님이 뜯는 순간 관리자 페이지에서 정해짐(예약 단계에는 상품 정보가 없음). */
+let pbCfg = null, pbSlots = {}, pbSlotsRef = null, pbLoaded = false, pbFresh = {}, pbPick = -1, pbSel = null, pbBusy = false;
+const PB_TK = '<span class="bd"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="#5aa5de"/></svg></span><span class="fold"></span>';
+const PB_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#7db8e6" stroke-width="2.2"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#7db8e6" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function pbIsBoard(){ try{ return localStorage.getItem('isBoard') === '1'; }catch(e){ return false; } }
+function pbToast(t){ const e = document.getElementById('pbToast'); e.textContent = t; e.style.display = 'block'; clearTimeout(pbToast._t); pbToast._t = setTimeout(function(){ e.style.display = 'none'; }, 1800); }
+function updatePbIcon(){
+  const on = !!(pbCfg && pbCfg.open && pbCfg.id && pbCfg.cells > 0 && openPanelType === 'attendance');
+  document.getElementById('pbIconBtn').style.display = on ? 'flex' : 'none';
+}
+function pbHintUpdate(){
+  const b = document.getElementById('pbBoard'), h = document.getElementById('pbHint');
+  h.style.display = (b.scrollTop + b.clientHeight < b.scrollHeight - 4) ? 'block' : 'none';
+}
+function pbFit(){
+  const cells = document.querySelectorAll('#pbBoard .pb-cell.open');
+  for(let i = 0; i < cells.length; i++){
+    const u = cells[i].querySelector('.under'), p = u.querySelector('.pz'), n = u.querySelector('.nm');
+    const w = u.clientWidth, h = u.clientHeight - 8; if(!w) continue;
+    let f = Math.max(7, Math.min(13, w * 0.16));
+    for(let g = 0; g < 40; g++){
+      p.style.fontSize = f + 'px'; n.style.fontSize = (f * 0.85) + 'px';
+      if(p.scrollWidth <= u.clientWidth && n.scrollWidth <= u.clientWidth && p.offsetHeight + n.offsetHeight + 3 <= h - 2) break;
+      f -= 0.5; if(f < 5) break;
+    }
+  }
+  const pe = document.querySelectorAll('#pbBoard .pb-cell.pend .pnm');
+  for(let z = 0; z < pe.length; z++){
+    const nb = pe[z].querySelector('b'); let ff = Math.max(7, Math.min(14, pe[z].parentNode.clientWidth * 0.19));
+    for(let g2 = 0; g2 < 30; g2++){ nb.style.fontSize = ff + 'px'; if(nb.scrollWidth <= pe[z].clientWidth) break; ff -= 0.5; if(ff < 5) break; }
+  }
+  const first = document.querySelector('#pbBoard .pb-cell .tk');
+  if(first){ const fs = Math.max(8, Math.min(13, first.clientWidth * 0.15)) + 'px'; const ems = document.querySelectorAll('#pbBoard .stub em'); for(let k = 0; k < ems.length; k++) ems[k].style.fontSize = fs; }
+}
+function pbRender(){
+  const cfg = pbCfg; if(!cfg || !cfg.id) return;
+  const N = cfg.cells | 0; let h = '', op = 0, pc = 0;
+  for(let i = 0; i < N; i++){
+    const c = pbSlots[i]; let cls = 'pb-cell', inner = '', cover = PB_TK;
+    if(c && c.state === 'open'){ op++; cls += ' open t-' + (c.type || 'no') + (pbFresh[i] ? ' tear' : ''); inner = '<span class="pz">' + escapeHtml(c.prize || '') + '</span><span class="nm">' + escapeHtml(c.name || '') + '</span>'; }
+    else if(c && c.state === 'pend'){ pc++; cls += ' pend'; cover = '<span class="pnm">' + PB_CLOCK + '<b>' + escapeHtml(c.name || '') + '</b></span>'; }
+    h += '<div class="' + cls + '" data-i="' + i + '"><div class="tk"><div class="stub"><em>' + (i + 1) + '</em></div><div class="under">' + inner + '</div><div class="cv">' + cover + '</div></div></div>';
+  }
+  const board = document.getElementById('pbBoard'), st = board.scrollTop;
+  board.innerHTML = h; board.scrollTop = st;
+  document.getElementById('pbProg').innerHTML = '남은 칸<b>' + (N - op - pc) + '</b>/ ' + N + (pc ? '<span>대기 ' + pc + '</span>' : '');
+  document.getElementById('pbBarI').style.width = (N ? Math.round((op + pc) / N * 100) : 0) + '%';
+  const chips = [];
+  if(cfg.price != null) chips.push('<span class="pb-chip b">구매 ' + cfg.price + '점</span>');
+  const lim = []; if(cfg.lim1 != null) lim.push('한 판 ' + cfg.lim1 + '번'); if(cfg.lim2 != null) lim.push('하루 ' + cfg.lim2 + '번');
+  if(lim.length) chips.push('<span class="pb-chip">' + lim.join(' · ') + '</span>');
+  document.getElementById('pbMeta').innerHTML = chips.join('');
+  pbFit(); pbHintUpdate();
+}
+function pbSlotsDetach(){ if(pbSlotsRef){ pbSlotsRef.off(); pbSlotsRef = null; } pbSlots = {}; pbLoaded = false; pbFresh = {}; }
+function pbSlotsAttach(){
+  pbSlotsDetach();
+  if(!(pbCfg && pbCfg.id)) return;
+  pbSlotsRef = db.ref('prizeSlots/' + pbCfg.id);
+  pbSlotsRef.on('value', function(snap){
+    const nv = snap.val() || {};
+    Object.keys(nv).forEach(function(k){
+      const o = pbSlots[k], n = nv[k];
+      if(pbLoaded && o && o.state === 'pend' && n && n.state === 'open'){ pbFresh[k] = true; (function(kk){ setTimeout(function(){ delete pbFresh[kk]; pbRender(); }, 1000); })(k); }
+    });
+    pbSlots = nv; pbLoaded = true;
+    if(document.getElementById('pbOverlay').classList.contains('open')) pbRender();
+  });
+}
+function pbOpen(){
+  if(!(pbCfg && pbCfg.open && pbCfg.id)) return;
+  pbSlotsAttach();
+  document.getElementById('pbOverlay').classList.add('open');
+  setTimeout(pbRender, 60);
+}
+function pbCloseMain(){ document.getElementById('pbOverlay').classList.remove('open'); document.getElementById('pbPop').classList.remove('open'); pbSlotsDetach(); }
+function pbPopStep(name){
+  document.getElementById('pbStepName').style.display = name === 'name' ? 'block' : 'none';
+  document.getElementById('pbStepConf').style.display = name === 'conf' ? 'block' : 'none';
+  document.getElementById('pbStepRes').style.display = name === 'res' ? 'block' : 'none';
+  document.getElementById('pbPop').classList.add('open');
+}
+function pbPopHide(){ document.getElementById('pbPop').classList.remove('open'); }
+document.getElementById('pbIconBtn').addEventListener('click', pbOpen);
+document.getElementById('pbClose').addEventListener('click', pbCloseMain);
+document.getElementById('pbOverlay').addEventListener('click', function(e){ if(e.target === this) pbCloseMain(); });
+document.getElementById('pbPop').addEventListener('click', function(e){ if(e.target === this) pbPopHide(); });
+document.getElementById('pbBoard').addEventListener('scroll', pbHintUpdate);
+window.addEventListener('resize', function(){ if(document.getElementById('pbOverlay').classList.contains('open')){ pbFit(); pbHintUpdate(); } });
+document.getElementById('pbHint').addEventListener('click', function(){ const b = document.getElementById('pbBoard'); b.scrollTop = b.scrollTop + b.clientHeight * 0.8; });
+document.getElementById('pbNameCancel').addEventListener('click', pbPopHide);
+document.getElementById('pbCfNo').addEventListener('click', pbPopHide);
+document.getElementById('pbRok').addEventListener('click', pbPopHide);
+
+document.getElementById('pbBoard').addEventListener('click', async function(e){
+  let el = e.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-i') !== null && String(el.className).indexOf('pb-cell') > -1)) el = el.parentNode;
+  if(!el || el === this) return;
+  const i = parseInt(el.getAttribute('data-i'), 10), c = pbSlots[i];
+  if(c){ if(c.state === 'pend') pbToast(c.name + ' 예약'); return; }
+  if(!pbIsBoard()){ pbToast('칠판에서만 예약할 수 있어요'); return; }
+  if(pbBusy) return;
+  pbPick = i; document.getElementById('pbCellNo').textContent = (i + 1) + '번 칸';
+  document.getElementById('pbNames').innerHTML = '<div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:10px 0;">불러오는 중</div>';
+  pbPopStep('name');
+  try{
+    const res = await Promise.all([getRosterList({all:true}), db.ref('prizeChances').once('value'), db.ref('points').once('value')]);
+    const roster = res[0], chs = res[1].val() || {}, pts = res[2].val() || {}, price = pbCfg ? pbCfg.price : null;
+    let h = '';
+    roster.forEach(function(s){
+      const ch = chs[s.id] || 0, pt = pts[s.id] || 0;
+      const ok = !s.transferred && (ch > 0 || (price != null && pt >= price));
+      h += '<button class="pb-nchip' + (ch > 0 ? ' has' : '') + (ok ? '' : ' dim') + '" type="button" data-id="' + s.id + '" data-name="' + escapeHtml(s.name) + '" data-ch="' + ch + '" data-pt="' + pt + '" data-ok="' + (ok ? 1 : 0) + '">' + escapeHtml(s.name) + '<small>' + (ch > 0 ? '기회 ' + ch + '번' : pt + '점') + '</small></button>';
+    });
+    document.getElementById('pbNames').innerHTML = h || '<div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:10px 0;">명단 없음</div>';
+  }catch(err){ console.error('prize names error', err); document.getElementById('pbNames').innerHTML = '<div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:10px 0;">불러오지 못했어요</div>'; }
+});
+document.getElementById('pbNames').addEventListener('click', async function(e){
+  let b = e.target; while(b && b !== this && !(b.getAttribute && b.getAttribute('data-id'))) b = b.parentNode;
+  if(!b || b === this) return;
+  if(b.getAttribute('data-ok') !== '1'){ pbToast(b.getAttribute('data-name') + ' 기회·점수 부족'); return; }
+  const sid = b.getAttribute('data-id'), name = b.getAttribute('data-name'), ch = parseInt(b.getAttribute('data-ch'), 10) || 0, pt = parseInt(b.getAttribute('data-pt'), 10) || 0;
+  const cfg = pbCfg; if(!cfg) return;
+  try{
+    const r = await Promise.all([db.ref('prizeUse/' + cfg.id + '/' + sid).once('value'), db.ref('prizeDay/' + todayStr() + '/' + sid).once('value')]);
+    if(cfg.lim1 != null && (r[0].val() || 0) >= cfg.lim1){ pbToast(name + ' 한 판 한도'); return; }
+    if(cfg.lim2 != null && (r[1].val() || 0) >= cfg.lim2){ pbToast(name + ' 하루 한도'); return; }
+  }catch(err){}
+  pbSel = { sid: sid, name: name, chance: ch > 0 };
+  document.getElementById('pbCfT').textContent = name;
+  document.getElementById('pbCfP').textContent = (pbPick + 1) + '번 칸';
+  document.getElementById('pbCfNote').innerHTML = ch > 0
+    ? '<span class="pb-note">기회 1번 사용 · ' + ch + ' → ' + (ch - 1) + '번</span>'
+    : '<span class="pb-note">' + cfg.price + '점 사용 · ' + pt + ' → ' + (pt - cfg.price) + '점</span>';
+  pbPopStep('conf');
+});
+// 한도 → 칸 차지 → 대금 순서로 처리하고, 중간에 실패하면 거꾸로 되돌린다
+async function pbReserve(sid, name, idx, useChance){
+  const cfg = pbCfg, id = cfg.id, day = todayStr(), undo = [];
+  async function rollback(){ for(let k = undo.length - 1; k >= 0; k--){ try{ await undo[k](); }catch(e){} } }
+  async function bump(path, lim){
+    await db.ref(path).once('value');
+    const r = await db.ref(path).transaction(function(c){ c = c || 0; return (lim != null && c >= lim) ? undefined : c + 1; });
+    if(!r.committed) return false;
+    undo.push(function(){ return db.ref(path).transaction(function(c){ return Math.max(0, (c || 0) - 1); }); });
+    return true;
+  }
+  try{
+    if(!(await bump('prizeUse/' + id + '/' + sid, cfg.lim1))) return '한 판 한도';
+    if(!(await bump('prizeDay/' + day + '/' + sid, cfg.lim2))){ await rollback(); return '하루 한도'; }
+    const slotRef = db.ref('prizeSlots/' + id + '/' + idx);
+    await slotRef.once('value');
+    const claim = await slotRef.transaction(function(cur){ return cur ? undefined : { state: 'pend', sid: sid, name: name, buy: !useChance, cost: useChance ? 0 : cfg.price, day: day, seq: Date.now(), at: Date.now() }; });
+    if(!claim.committed){ await rollback(); return '이미 예약된 칸'; }
+    undo.push(function(){ return slotRef.remove(); });
+    let r;
+    if(useChance){
+      await db.ref('prizeChances/' + sid).once('value');
+      r = await db.ref('prizeChances/' + sid).transaction(function(c){ return (c || 0) > 0 ? c - 1 : undefined; });
+    }else{
+      await db.ref('points/' + sid).once('value');
+      r = await db.ref('points/' + sid).transaction(function(c){ return (c || 0) >= cfg.price ? c - cfg.price : undefined; });
+      if(r.committed) db.ref('pointLog/' + sid).push({ delta: -cfg.price, reason: '뽑기판 ' + (idx + 1) + '번 칸 예약', at: Date.now() });
+    }
+    if(!r.committed){ await rollback(); return useChance ? '기회 없음' : '점수 부족'; }
+    return null;
+  }catch(err){ console.error('prize reserve error', err); await rollback(); return '오류'; }
+}
+document.getElementById('pbCfYes').addEventListener('click', async function(){
+  if(pbBusy || !pbSel) return; pbBusy = true;
+  const sel = pbSel, idx = pbPick;
+  try{
+    const err = await pbReserve(sel.sid, sel.name, idx, sel.chance);
+    if(err){ pbPopHide(); pbToast(err); return; }
+    document.getElementById('pbRBig').textContent = (idx + 1) + '번 칸';
+    document.getElementById('pbRWho').textContent = sel.name;
+    pbPopStep('res');
+  } finally { pbBusy = false; }
+});
+function pbAttachListener(){
+  db.ref('config/prizeBoard').on('value', function(snap){
+    const prev = pbCfg; pbCfg = snap.val();
+    updatePbIcon();
+    const mainOpen = document.getElementById('pbOverlay').classList.contains('open');
+    if(!(pbCfg && pbCfg.open && pbCfg.id)){ if(mainOpen) pbCloseMain(); return; }
+    if(prev && prev.id !== pbCfg.id && mainOpen){ pbSlotsAttach(); }
+    if(mainOpen) pbRender();
+  });
+}
+
 function pzAttachListener(){
   db.ref('config/puzzle').on('value', function(snap){
     const prev = pzCfg;
@@ -3337,6 +3647,7 @@ function updateGameIcon(){
   updateImgIcon();
   updatePuzzleIcon();
   updateGroupIcon();
+  updatePbIcon();
 }
 function gameShowStep(name){
   document.getElementById('gameStepPick').style.display = name === 'pick' ? 'block' : 'none';
@@ -3585,10 +3896,11 @@ function attachRealtimeListeners(){
   imgAttachListener();
   grpAttachListener();
   pzAttachListener();
+  pbAttachListener();
   // 관리자 '모든 화면 새로고침' : config/reloadToken 이 처음 읽은 값과 달라지면, 아무것도 조작 중이 아닐 때 새로고침
   (function(){
     let base, got = false, timer = null;
-    const busyIds = ['classAlertOverlay','gameOverlay','puzzleOverlay','pzPicker','surveyOverlay','voteOverlay','imgOverlay','drawOverlay','luckyDrawOverlay'];
+    const busyIds = ['classAlertOverlay','gameOverlay','puzzleOverlay','pzPicker','surveyOverlay','voteOverlay','imgOverlay','drawOverlay','luckyDrawOverlay','pbOverlay','pbPop'];
     function busy(){ return busyIds.some(function(id){ const e = document.getElementById(id); return !!(e && e.classList.contains('open')); }); }
     function tryReload(){ if(busy()){ timer = setTimeout(tryReload, 5000); return; } location.reload(); }
     db.ref('config/reloadToken').on('value', function(snap){
@@ -3641,6 +3953,7 @@ function attachRealtimeListeners(){
       if(op('surveyOverlay')) return '설문';
       if(op('voteOverlay')) return '투표';
       if(op('imgOverlay')) return '이미지';
+      if(op('pbOverlay')) return '뽑기판';
       if(op('drawOverlay')) return '퀴즈 답안';
       if(op('luckyDrawOverlay')) return '행운번호';
       if(openPanelType === 'attendance') return '출결 패널';
