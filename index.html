@@ -525,8 +525,13 @@
   @-webkit-keyframes pbTear{ 0%{ opacity:1; } 25%{ -webkit-transform:rotate(-7deg); } 100%{ opacity:0; -webkit-transform:translate(14px,60px) rotate(-26deg); } }
   @keyframes pbTear{ 0%{ opacity:1; } 25%{ transform:rotate(-7deg); } 100%{ opacity:0; transform:translate(14px,60px) rotate(-26deg); } }
   .pb-cell.pend .cv:before{ border-color:#9fcbee; background:#fff; }
-  .pb-cell.pend .cv .fold{ display:none; }
+  .pb-cell.pend .cv .fold, .pb-cell.ok .cv .fold{ display:none; }
+  .pb-cell.ok .cv:before{ border-color:#5aa5de; border-style:solid; background:#fff; }
+  .pb-cell.ok .cv{ cursor:pointer; -webkit-animation:pbOk 1.8s ease-in-out infinite; animation:pbOk 1.8s ease-in-out infinite; }
+  @-webkit-keyframes pbOk{ 0%,100%{ -webkit-transform:translateY(0); } 50%{ -webkit-transform:translateY(-2px); } }
+  @keyframes pbOk{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
   .pb-cell .pnm{ position:absolute; left:7px; right:7px; top:6px; bottom:6px; z-index:1; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; -webkit-justify-content:center; justify-content:center; -webkit-align-items:center; align-items:center; text-align:center; overflow:hidden; }
+  .pb-cell.ok .pnm b{ color:#1f5a9a; }
   .pb-cell .pnm svg{ display:block; width:9px; height:9px; margin-bottom:2px; }
   .pb-cell .pnm b{ display:block; max-width:100%; font-weight:800; color:#2b67ad; white-space:nowrap; line-height:1.15; }
   .pb-hint{ position:absolute; left:0; right:0; bottom:0; height:44px; border:0; padding:0; background:-webkit-linear-gradient(top, rgba(245,249,253,0), rgba(245,249,253,.95)); background:linear-gradient(to bottom, rgba(245,249,253,0), rgba(245,249,253,.95)); border-radius:0 0 20px 20px; cursor:pointer; display:none; z-index:6; }
@@ -555,7 +560,7 @@
   #pbPop .bd2{ position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:#fff; }
   #pbPop .bd2 svg{ position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; }
   #pbPop .pb-tag{ display:inline-block; background:#fff; color:#3b78b5; font-size:12px; font-weight:800; padding:3px 12px; border-radius:12px; margin-bottom:6px; }
-  #pbPop .pb-big{ font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:30px; color:#2b67ad; }
+  #pbPop .pb-big{ word-break:keep-all; overflow-wrap:break-word; padding:0 8px; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:30px; color:#2b67ad; }
   #pbPop .pb-who{ font-size:14px; font-weight:700; color:#7f93aa; }
   #pbToast{ position:fixed; left:50%; bottom:28px; margin-left:-130px; width:260px; text-align:center; background:#fff; color:#3b78b5; font-weight:800; font-size:13.5px; padding:11px 16px; border-radius:18px; box-shadow:0 8px 24px rgba(60,40,100,.22); z-index:330; display:none; }
   @media (max-width:760px){ .pb-cell{ width:20%; padding:3px; } }
@@ -862,6 +867,17 @@
         <div id="pbCfNote"></div>
         <div class="pb-btns"><button class="pb-btn" type="button" id="pbCfNo">취소</button><button class="pb-btn pk" type="button" id="pbCfYes">예약</button></div>
       </div>
+    </div>
+    <div id="pbStepTear" style="display:none;">
+      <div class="pb-pband"><h3 id="pbTT"></h3><div class="ps" id="pbTW"></div></div>
+      <div class="pb-pbody">
+        <div class="mt"><div class="mts" id="pbTP"></div><div class="mtb"><span class="bd2"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="#7db8e6"/></svg></span></div></div>
+        <div class="pb-btns"><button class="pb-btn" type="button" id="pbTNo">취소</button><button class="pb-btn pk" type="button" id="pbTYes">뜯기</button></div>
+      </div>
+    </div>
+    <div id="pbStepPrz" style="display:none;">
+      <div class="pb-pband"><div class="pb-tag" id="pbZTag"></div><div class="pb-big" id="pbZBig"></div></div>
+      <div class="pb-pbody"><div class="pb-who" id="pbZWho"></div><div class="pb-btns"><button class="pb-btn pk" type="button" id="pbZok">확인</button></div></div>
     </div>
     <div id="pbStepRes" style="display:none;">
       <div class="pb-pband"><div class="pb-tag">예약 완료</div><div class="pb-big" id="pbRBig"></div></div>
@@ -3262,13 +3278,15 @@ document.getElementById('pzCloseBtn').addEventListener('click', function(){ pzOv
 
 /* ===== 뽑기판 =====
    config/prizeBoard = { id, open, cells, price, lim1, lim2 }   (open = 학생에게 공개)
-   prizeSlots/{id}/{칸번호 0~} = { state:'pend'|'open', sid, name, buy, cost, day, seq, prize?, type?:'real'|'pt'|'no', pts? }
+   prizeSlots/{id}/{칸번호 0~} = { state:'pend'|'ok'|'open', sid, name, buy, cost, day, seq, prize?, type?:'real'|'pt'|'no', pts? }
+   prizeHold/{id}/{칸} = {prize,type,pts}  선생님이 '확인'할 때 미리 정해 둔 상품. 학생이 뜯으면 칸으로 옮겨지고 지워짐
    prizeChances/{sid} = 선생님이 준 기회 / prizeUse/{id}/{sid} = 이 판 예약 횟수 / prizeDay/{날짜}/{sid} = 그날 예약 횟수
    prizeDefs/{id} = [{n,t,c,p}] / prizeGifts/{키} = 지급 대기·기록
-   예약은 칠판(isBoard)에서만 가능. 상품은 선생님이 뜯는 순간 관리자 페이지에서 정해짐(예약 단계에는 상품 정보가 없음). */
+   예약·뜯기는 칠판(isBoard)에서만 가능. 흐름: 학생 예약(pend) → 선생님 확인(ok, 이때 상품이 정해져 prizeHold에 보관) → 학생이 칠판에서 뜯기(open). */
 let pbCfg = null, pbSlots = {}, pbSlotsRef = null, pbLoaded = false, pbFresh = {}, pbPick = -1, pbSel = null, pbBusy = false;
 const PB_TK = '<span class="bd"><svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="#5aa5de"/></svg></span><span class="fold"></span>';
 const PB_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#7db8e6" stroke-width="2.2"/><path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#7db8e6" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const PB_CHECK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#5aa5de"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function pbIsBoard(){ try{ return localStorage.getItem('isBoard') === '1'; }catch(e){ return false; } }
 function pbToast(t){ const e = document.getElementById('pbToast'); e.textContent = t; e.style.display = 'block'; clearTimeout(pbToast._t); pbToast._t = setTimeout(function(){ e.style.display = 'none'; }, 1800); }
 function updatePbIcon(){
@@ -3291,7 +3309,7 @@ function pbFit(){
       f -= 0.5; if(f < 5) break;
     }
   }
-  const pe = document.querySelectorAll('#pbBoard .pb-cell.pend .pnm');
+  const pe = document.querySelectorAll('#pbBoard .pb-cell.pend .pnm, #pbBoard .pb-cell.ok .pnm');
   for(let z = 0; z < pe.length; z++){
     const nb = pe[z].querySelector('b'); let ff = Math.max(7, Math.min(14, pe[z].parentNode.clientWidth * 0.19));
     for(let g2 = 0; g2 < 30; g2++){ nb.style.fontSize = ff + 'px'; if(nb.scrollWidth <= pe[z].clientWidth) break; ff -= 0.5; if(ff < 5) break; }
@@ -3301,17 +3319,18 @@ function pbFit(){
 }
 function pbRender(){
   const cfg = pbCfg; if(!cfg || !cfg.id) return;
-  const N = cfg.cells | 0; let h = '', op = 0, pc = 0;
+  const N = cfg.cells | 0; let h = '', op = 0, pc = 0, kc = 0;
   for(let i = 0; i < N; i++){
     const c = pbSlots[i]; let cls = 'pb-cell', inner = '', cover = PB_TK;
     if(c && c.state === 'open'){ op++; cls += ' open t-' + (c.type || 'no') + (pbFresh[i] ? ' tear' : ''); inner = '<span class="pz">' + escapeHtml(c.prize || '') + '</span><span class="nm">' + escapeHtml(c.name || '') + '</span>'; }
+    else if(c && c.state === 'ok'){ kc++; cls += ' ok'; cover = '<span class="pnm">' + PB_CHECK + '<b>' + escapeHtml(c.name || '') + '</b></span>'; }
     else if(c && c.state === 'pend'){ pc++; cls += ' pend'; cover = '<span class="pnm">' + PB_CLOCK + '<b>' + escapeHtml(c.name || '') + '</b></span>'; }
     h += '<div class="' + cls + '" data-i="' + i + '"><div class="tk"><div class="stub"><em>' + (i + 1) + '</em></div><div class="under">' + inner + '</div><div class="cv">' + cover + '</div></div></div>';
   }
   const board = document.getElementById('pbBoard'), st = board.scrollTop;
   board.innerHTML = h; board.scrollTop = st;
-  document.getElementById('pbProg').innerHTML = '남은 칸<b>' + (N - op - pc) + '</b>/ ' + N + (pc ? '<span>대기 ' + pc + '</span>' : '');
-  document.getElementById('pbBarI').style.width = (N ? Math.round((op + pc) / N * 100) : 0) + '%';
+  document.getElementById('pbProg').innerHTML = '남은 칸<b>' + (N - op - pc - kc) + '</b>/ ' + N + (pc ? '<span>대기 ' + pc + '</span>' : '') + (kc ? '<span>뜯기 ' + kc + '</span>' : '');
+  document.getElementById('pbBarI').style.width = (N ? Math.round((op + pc + kc) / N * 100) : 0) + '%';
   const chips = [];
   if(cfg.price != null) chips.push('<span class="pb-chip b">구매 ' + cfg.price + '점</span>');
   const lim = []; if(cfg.lim1 != null) lim.push('한 판 ' + cfg.lim1 + '번'); if(cfg.lim2 != null) lim.push('하루 ' + cfg.lim2 + '번');
@@ -3328,7 +3347,7 @@ function pbSlotsAttach(){
     const nv = snap.val() || {};
     Object.keys(nv).forEach(function(k){
       const o = pbSlots[k], n = nv[k];
-      if(pbLoaded && o && o.state === 'pend' && n && n.state === 'open'){ pbFresh[k] = true; (function(kk){ setTimeout(function(){ delete pbFresh[kk]; pbRender(); }, 1000); })(k); }
+      if(pbLoaded && o && (o.state === 'pend' || o.state === 'ok') && n && n.state === 'open'){ pbFresh[k] = true; (function(kk){ setTimeout(function(){ delete pbFresh[kk]; pbRender(); }, 1000); })(k); }
     });
     pbSlots = nv; pbLoaded = true;
     if(document.getElementById('pbOverlay').classList.contains('open')) pbRender();
@@ -3345,6 +3364,8 @@ function pbPopStep(name){
   document.getElementById('pbStepName').style.display = name === 'name' ? 'block' : 'none';
   document.getElementById('pbStepConf').style.display = name === 'conf' ? 'block' : 'none';
   document.getElementById('pbStepRes').style.display = name === 'res' ? 'block' : 'none';
+  document.getElementById('pbStepTear').style.display = name === 'tear' ? 'block' : 'none';
+  document.getElementById('pbStepPrz').style.display = name === 'prz' ? 'block' : 'none';
   document.getElementById('pbPop').classList.add('open');
 }
 function pbPopHide(){ document.getElementById('pbPop').classList.remove('open'); }
@@ -3358,12 +3379,26 @@ document.getElementById('pbHint').addEventListener('click', function(){ const b 
 document.getElementById('pbNameCancel').addEventListener('click', pbPopHide);
 document.getElementById('pbCfNo').addEventListener('click', pbPopHide);
 document.getElementById('pbRok').addEventListener('click', pbPopHide);
+document.getElementById('pbTNo').addEventListener('click', pbPopHide);
+document.getElementById('pbZok').addEventListener('click', pbPopHide);
 
 document.getElementById('pbBoard').addEventListener('click', async function(e){
   let el = e.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-i') !== null && String(el.className).indexOf('pb-cell') > -1)) el = el.parentNode;
   if(!el || el === this) return;
   const i = parseInt(el.getAttribute('data-i'), 10), c = pbSlots[i];
-  if(c){ if(c.state === 'pend') pbToast(c.name + ' 예약'); return; }
+  if(c){
+    if(c.state === 'pend') pbToast(c.name + ' · 선생님 확인 대기');
+    else if(c.state === 'ok'){
+      if(!pbIsBoard()){ pbToast('칠판에서만 뜯을 수 있어요'); return; }
+      if(pbBusy) return;
+      pbPick = i;
+      document.getElementById('pbTT').textContent = c.name;
+      document.getElementById('pbTW').textContent = (i + 1) + '번 칸';
+      document.getElementById('pbTP').textContent = (i + 1) + '번 칸';
+      pbPopStep('tear');
+    }
+    return;
+  }
   if(!pbIsBoard()){ pbToast('칠판에서만 예약할 수 있어요'); return; }
   if(pbBusy) return;
   pbPick = i; document.getElementById('pbCellNo').textContent = (i + 1) + '번 칸';
@@ -3441,6 +3476,37 @@ document.getElementById('pbCfYes').addEventListener('click', async function(){
     document.getElementById('pbRBig').textContent = (idx + 1) + '번 칸';
     document.getElementById('pbRWho').textContent = sel.name;
     pbPopStep('res');
+  } finally { pbBusy = false; }
+});
+// 학생이 뜯기: 선생님이 확인할 때 보관해 둔 상품을 칸으로 옮기고(한 번만 성공), 포인트·선물 지급 기록을 남긴다
+async function pbTear(idx){
+  const cfg = pbCfg, id = cfg.id, slotRef = db.ref('prizeSlots/' + id + '/' + idx), hRef = db.ref('prizeHold/' + id + '/' + idx);
+  try{
+    const hold = (await hRef.once('value')).val(); if(!hold) return { err: '상품 정보 없음' };
+    await slotRef.once('value');
+    const r = await slotRef.transaction(function(c){
+      return (c && c.state === 'ok') ? { state: 'open', sid: c.sid, name: c.name, buy: c.buy, cost: c.cost, day: c.day, seq: c.seq, at: c.at, prize: hold.prize, type: hold.type, pts: hold.pts || 0, openedAt: Date.now() } : undefined;
+    });
+    if(!r.committed) return { err: '이미 처리됐어요' };
+    const done = r.snapshot.val();
+    hRef.remove();
+    if(done.type === 'pt' && done.pts > 0){ await awardPoints(done.sid, done.pts); db.ref('pointLog/' + done.sid).push({ delta: done.pts, reason: '뽑기판 ' + (idx + 1) + '번 칸 ' + done.prize, at: Date.now() }); }
+    if(done.type === 'real') db.ref('prizeGifts').push({ bid: id, idx: idx, sid: done.sid, name: done.name, prize: done.prize, at: Date.now(), done: false });
+    return { done: done };
+  }catch(err){ console.error('prize tear error', err); return { err: '오류' }; }
+}
+document.getElementById('pbTYes').addEventListener('click', async function(){
+  if(pbBusy) return; pbBusy = true;
+  const idx = pbPick;
+  try{
+    pbPopHide();
+    const r = await pbTear(idx);
+    if(r.err){ pbToast(r.err); return; }
+    const d = r.done, big = document.getElementById('pbZBig'), p = d.prize || '';
+    document.getElementById('pbZTag').textContent = (idx + 1) + '번 칸';
+    big.textContent = p; big.style.fontSize = (p.length > 16 ? 17 : (p.length > 9 ? 22 : 30)) + 'px';
+    document.getElementById('pbZWho').textContent = d.name;
+    setTimeout(function(){ pbPopStep('prz'); }, 800);
   } finally { pbBusy = false; }
 });
 function pbAttachListener(){
