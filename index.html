@@ -299,9 +299,9 @@
 
   /* 펭귄 게임 */
   #gameIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn, #groupIconBtn, #pbIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
-  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover, #groupIconBtn:hover, #pbIconBtn:hover{ transform:scale(1.08); }
-  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active, #groupIconBtn:active, #pbIconBtn:active{ transform:scale(0.92); }
+  #surveyIconBtn, #voteIconBtn, #imgIconBtn, #puzzleIconBtn, #groupIconBtn, #pbIconBtn, #ktIconBtn{ width:30px; height:30px; min-width:30px; border-radius:50%; border:none; background:#fff; font-size:15px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-shrink:0; margin-left:6px; box-shadow:0 2px 6px rgba(160,140,190,0.18); transition:transform .12s ease; padding:0; }
+  #surveyIconBtn:hover, #voteIconBtn:hover, #imgIconBtn:hover, #puzzleIconBtn:hover, #groupIconBtn:hover, #pbIconBtn:hover, #ktIconBtn:hover{ transform:scale(1.08); }
+  #surveyIconBtn:active, #voteIconBtn:active, #imgIconBtn:active, #puzzleIconBtn:active, #groupIconBtn:active, #pbIconBtn:active, #ktIconBtn:active{ transform:scale(0.92); }
 
   #grpOverlay{ position:fixed; top:0; right:0; bottom:0; left:0; z-index:300; background:rgba(74,68,88,0.55); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #grpOverlay.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
@@ -484,6 +484,24 @@
   /* 포인트 축하 토스트 */
 
   /* ===== 뽑기판 ===== */
+  /* 카트 레이싱 창: 화면 아래쪽에 붙고, 뒤의 대시보드는 그대로 보임 */
+  #ktWin{ display:none; position:fixed; z-index:4900; background:#dcebfa; border-radius:22px 22px 0 0; box-shadow:0 0 0 4px #fff, 0 6px 26px rgba(74,68,88,0.35); -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  #ktWin.open{ display:block; }
+  #ktWin.full{ border-radius:0; box-shadow:none; }
+  #ktFrame{ position:absolute; top:0; left:0; width:100%; height:100%; border:0; border-radius:inherit; background:#dcebfa; display:block; }
+  #ktBar{ position:absolute; right:6px; top:-42px; }
+  #ktWin.full #ktBar{ top:8px; right:8px; z-index:3; }
+  .kt-bb{ border:none; font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:14px; padding:7px 18px; margin-left:6px; border-radius:999px; cursor:pointer; background:#fff; color:#4a4458; box-shadow:0 2px 6px rgba(74,68,88,0.25); }
+  #ktPanel{ display:none; position:absolute; top:0; right:0; bottom:0; left:0; z-index:2; background:linear-gradient(160deg,#ffffff 0%,#eef6ff 100%); border-radius:inherit; overflow-y:auto; padding:18px 22px 20px; box-sizing:border-box; scrollbar-width:none; text-align:center; }
+  #ktPanel::-webkit-scrollbar{ display:none; width:0; }
+  #ktPanel.open{ display:block; }
+  .kt-ph{ font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:22px; color:var(--text); margin:0 0 2px; }
+  .kt-ps{ font-size:13px; font-weight:800; color:#7f93aa; margin:0 0 10px; }
+  .kt-pb{ display:inline-block; border:none; font-family:inherit; font-size:14px; font-weight:800; padding:9px 22px; margin:8px 5px 0; border-radius:18px; background:#eaf1f8; color:#5b7fa6; cursor:pointer; }
+  .kt-pb.on{ background:#7db8e6; color:#fff; }
+  #ktPanel .gm-pill{ width:104px; height:58px; margin:4px; padding:8px 4px; }
+  #ktPanel .gm-pill.sel{ outline:3px solid #7db8e6; }
+  #ktPanel .gm-rank-card{ flex:1 1 240px; text-align:left; }
   #pbOverlay, #pbPop{ position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(74,68,88,0.5); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #pbOverlay{ z-index:300; } #pbPop{ z-index:310; background:rgba(74,68,88,0.38); }
   #pbOverlay.open, #pbPop.open{ opacity:1; visibility:visible; transition:opacity .22s ease, visibility 0s; }
@@ -751,6 +769,7 @@
             <h2 id="panelTitle"></h2>
             <button id="luckyDrawIconBtn" title="오늘의 행운번호" style="display:none;">🍀</button>
             <button id="gameIconBtn" title="펭귄 게임">🐧</button>
+            <button id="ktIconBtn" title="카트 레이싱"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M3 12.5c0-1.7 1.2-3 2.8-3H9l2-3.2c.3-.5.8-.8 1.4-.8H15c.6 0 1.1.4 1.3.9l.9 3.1h1.5c1.4 0 2.3 1 2.3 2.4v2.1H3z" fill="#79b3ec"/><path d="M11.6 6.8H14l.8 2.7h-4.9z" fill="#fff"/><circle cx="7.4" cy="16.8" r="2.6" fill="#4a4458"/><circle cx="16.8" cy="16.8" r="2.6" fill="#4a4458"/><circle cx="7.4" cy="16.8" r="1" fill="#fff"/><circle cx="16.8" cy="16.8" r="1" fill="#fff"/></svg></button>
             <button id="puzzleIconBtn" title="퍼즐"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#f78fb3" d="M9 4v-.5a2.5 2.5 0 0 1 5 0V4h4a1 1 0 0 1 1 1v4h-.5a2.5 2.5 0 0 0 0 5h.5v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4h.5a2.5 2.5 0 0 0 0-5H4V5a1 1 0 0 1 1-1z"/></svg></button>
             <button id="surveyIconBtn" title="설문">📝</button>
             <button id="voteIconBtn" title="투표">✅</button>
@@ -1022,6 +1041,11 @@
   </div>
 </div>
 <div id="gameToast"></div>
+<div id="ktWin">
+  <iframe id="ktFrame" title="카트 레이싱" allow="autoplay"></iframe>
+  <div id="ktPanel"></div>
+  <div id="ktBar"><button class="kt-bb" type="button" id="ktRankBtn">랭킹</button><button class="kt-bb" type="button" id="ktCloseBtn">닫기</button></div>
+</div>
 
 <div id="classAlertOverlay">
   <div class="ca-box">
@@ -1267,6 +1291,7 @@ function srCloseOthers(){
   });
   const po = document.getElementById('puzzleOverlay'); if(po && po.classList.contains('open')) document.getElementById('pzCloseBtn').click();
   const go = document.getElementById('gameOverlay'); if(go && go.classList.contains('open') && typeof gameCloseAll === 'function') gameCloseAll();
+  if(typeof ktClose === 'function') ktClose();
 }
 function srElapsed(ms){ const m = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(m / 60); return h ? h + '시간 ' + (m % 60) + '분' : m + '분'; }
 function srUpdateHead(){
@@ -3509,6 +3534,260 @@ document.getElementById('pbTYes').addEventListener('click', async function(){
     setTimeout(function(){ pbPopStep('prz'); }, 800);
   } finally { pbBusy = false; }
 });
+
+/* ===== 카트 레이싱 (qcr.html을 아래쪽에 붙은 창으로 띄움) =====
+   config/kart = { enabled(항상 켜기), limit, bonus:{att,quiz,puzzle}, reward:{mode,topN,points}, stake:{win,lose},
+                   sched:{on,start,end,from,to,offDate} }   (공개 = enabled 이거나 자동 운영 시간 안)
+   kartPlays/{날짜}/{학생} = 시작 횟수 / kartDaily/{날짜}/{과목}/{학생} = {name,tm,ok,tot} / kartBest/{과목}/{학생}
+   kartLog/{날짜}, kartMatch/{날짜}/{판} = 2인전 결과, kartRewarded/{날짜}/{과목} = 상위 정산 표시
+   흐름: 창이 열리면 게임의 모드 화면 → 모드를 누르면 이 화면의 이름 선택 → 이름이 정해지면 게임이 캐릭터·과목 화면으로 진행 */
+let ktCfg = null, ktOpenNow = false;
+let ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0 };
+let ktRankSub = 'mix', ktRankScope = 'today', ktPickReq = 0;
+const KT_SUBS = [['mix','섞어서'],['en','영어'],['math','수학']];
+function ktNum(x, d){ const n = parseInt(x, 10); return n >= 0 ? n : d; }
+function ktConf(){
+  const c = ktCfg || {}, b = c.bonus || {}, r = c.reward || {}, st = c.stake || {};
+  return { limit: ktNum(c.limit, 1), bonus: { att: ktNum(b.att, 1), quiz: ktNum(b.quiz, 1), puzzle: ktNum(b.puzzle, 1) },
+    reward: { mode: r.mode === 'off' ? 'off' : 'daily-top', topN: Math.max(1, ktNum(r.topN, 1)), points: ktNum(r.points, 1) },
+    stake: { win: ktNum(st.win, 2), lose: ktNum(st.lose, 1) } };
+}
+function ktSchedActive(){
+  const c = ktCfg, s = c && c.sched; if(!s || !s.on) return false;
+  const d = srToday();
+  if(s.from && d < s.from) return false;
+  if(s.to && d > s.to) return false;
+  if(s.offDate === d) return false;
+  const n = srNow();
+  return n >= srWindowMs(d, s.start || '12:30') && n < srWindowMs(d, s.end || '13:10');
+}
+function ktIsOpen(){ return !!(ktCfg && (ktCfg.enabled === true || ktSchedActive())); }
+function updateKtIcon(){
+  document.getElementById('ktIconBtn').style.display = (ktIsOpen() && openPanelType === 'attendance') ? 'flex' : 'none';
+}
+function ktWinEl(){ return document.getElementById('ktWin'); }
+function ktLayout(){
+  const w = ktWinEl(), vw = window.innerWidth, vh = window.innerHeight;
+  const wide = vw >= 1000 && vw > vh * 1.3;
+  let W, H;
+  if(!wide){ W = vw; H = vh; }
+  else if(ktSt.mode === 2){ W = vw; H = Math.round(Math.min(vh * 0.56, vw / 2 * 0.66)); }
+  else { W = Math.round(vw * 0.42); H = Math.round(Math.min(vh * 0.56, W * 0.66)); }
+  w.style.width = W + 'px'; w.style.height = H + 'px'; w.style.left = Math.round((vw - W) / 2) + 'px'; w.style.bottom = '0px';
+  w.className = (w.className.indexOf('open') > -1 ? 'open' : '') + (wide ? '' : ' full');
+}
+window.addEventListener('resize', function(){ if(ktWinEl().classList.contains('open')) ktLayout(); });
+function ktBarShow(on){ document.getElementById('ktBar').style.display = on ? 'block' : 'none'; }
+function ktPanelHide(){ document.getElementById('ktPanel').classList.remove('open'); }
+function ktOpen(){
+  if(!ktIsOpen()) return;
+  ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0 };
+  ktPanelHide(); ktBarShow(true);
+  const w = ktWinEl(); w.classList.add('open'); ktLayout();
+  document.getElementById('ktFrame').src = 'qcr.html?embed=1&t=' + Date.now();
+}
+function ktClose(){
+  const w = ktWinEl(); if(!w.classList.contains('open')) return;
+  w.classList.remove('open'); w.className = '';
+  document.getElementById('ktFrame').src = 'about:blank';   // 소리/게임 멈춤
+  ktPanelHide();
+  ktSt.playing = false; ktSt.started = false;
+}
+function ktToFrame(o){ try{ document.getElementById('ktFrame').contentWindow.postMessage(o, '*'); }catch(e){} }
+// 오늘 학생별로 쓸 수 있는 판 수 (펭귄과 같은 기준 + 카트 전용 기본·보너스 값)
+async function ktAllowedLoader(){
+  const C = ktConf(), d = todayStr(), b = C.bonus;
+  const dayStart = new Date(d + 'T00:00:00').getTime();
+  const pid = (b.puzzle > 0 && typeof pzCfg !== 'undefined' && pzCfg && pzCfg.id) ? pzCfg.id : null;
+  const r = await Promise.all([
+    b.att > 0 ? db.ref('attendance/'+d).once('value') : null,
+    b.quiz > 0 ? db.ref('quizSum/'+d).once('value') : null,
+    pid ? db.ref('puzzleBoard/'+pid).once('value') : null
+  ]);
+  const att = r[0] ? (r[0].val() || {}) : {}, qz = r[1] ? (r[1].val() || {}) : {}, bd = r[2] ? (r[2].val() || {}) : {};
+  const pz = {};
+  Object.keys(bd).forEach(function(k){ const e = bd[k]; if(e && e.by && e.by !== 'admin' && (e.at || 0) >= dayStart) pz[e.by] = true; });
+  return function(sid){
+    let n = C.limit; const a = att[sid];
+    if(b.att > 0 && a && a.status === 'present' && a.source === 'dashboard') n += b.att;
+    if(b.quiz > 0 && qz[sid]) n += b.quiz;
+    if(b.puzzle > 0 && pz[sid]) n += b.puzzle;
+    return n;
+  };
+}
+// ---- 이름 선택 (게임에서 모드를 누르면 뜸) ----
+async function ktShowPick(){
+  const req = ++ktPickReq, panel = document.getElementById('ktPanel');
+  const two = ktSt.mode === 2, idx = ktSt.pickIdx;
+  panel.innerHTML = '<div class="kt-ph">이름 선택</div><div class="kt-ps">' + (two ? (idx === 0 ? '첫 번째 사람' : '두 번째 사람') : '') + '&nbsp;</div><div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:14px 0;">불러오는 중</div>';
+  panel.classList.add('open'); ktBarShow(false);
+  try{
+    const res = await Promise.all([getRosterList(), db.ref('kartPlays/'+todayStr()).once('value'), ktAllowedLoader()]);
+    if(req !== ktPickReq) return;
+    const plays = res[1].val() || {}, allowedOf = res[2];
+    const taken = ktSt.names.map(function(n){ return n.id; });
+    let h = '<div class="kt-ph">이름 선택</div><div class="kt-ps">' + (two ? (idx === 0 ? '첫 번째 사람' : '두 번째 사람 · 기회가 남은 사람만 고를 수 있어요') : '') + '&nbsp;</div><div>';
+    res[0].forEach(function(st, i){
+      const allowed = allowedOf(st.id), left = allowed - (plays[st.id] || 0);
+      const dis = left <= 0 || taken.indexOf(st.id) > -1;
+      h += dis ? '<button class="gm-pill done" type="button" disabled>' + escapeHtml(st.name) + '<small>' + (taken.indexOf(st.id) > -1 ? '선택됨' : ((plays[st.id] || 0) > 0 ? '완료' : '0번')) + '</small></button>'
+        : '<button class="gm-pill p' + (i % 5) + '" type="button" data-id="' + st.id + '" data-name="' + escapeHtml(st.name) + '">' + escapeHtml(st.name) + '<small>' + left + '번 남음</small></button>';
+    });
+    h += '</div><button class="kt-pb" type="button" id="ktPickCancel">취소</button>';
+    panel.innerHTML = h;
+  }catch(e){ console.error('kart pick error', e); panel.innerHTML = '<div class="kt-ph">불러오지 못했어요</div><button class="kt-pb" type="button" id="ktPickCancel">취소</button>'; }
+}
+document.getElementById('ktPanel').addEventListener('click', function(e){
+  let t = e.target;
+  while(t && t !== this && !(t.getAttribute && (t.getAttribute('data-id') || t.id === 'ktPickCancel' || t.getAttribute('data-ks') || t.getAttribute('data-kc')))) t = t.parentNode;
+  if(!t || t === this) return;
+  if(t.id === 'ktPickCancel'){ ktPanelHide(); ktBarShow(true); ktToFrame({ type:'kart-cancel' }); return; }
+  if(t.getAttribute('data-ks')){ ktRankSub = t.getAttribute('data-ks'); ktShowRank(); return; }
+  if(t.getAttribute('data-kc')){ ktRankScope = t.getAttribute('data-kc'); ktShowRank(); return; }
+  const id = t.getAttribute('data-id'); if(!id) return;
+  ktSt.names.push({ id: id, name: t.getAttribute('data-name') });
+  if(ktSt.mode === 2 && ktSt.names.length < 2){ ktSt.pickIdx = 1; ktShowPick(); return; }
+  ktPanelHide(); ktBarShow(true);
+  ktToFrame({ type:'kart-names', names: ktSt.names.map(function(n){ return n.name; }) });
+});
+// ---- 시작 / 종료 ----
+async function ktTakePlay(sid, day){
+  const allowedNow = (await ktAllowedLoader())(sid);
+  await db.ref('kartPlays/'+day+'/'+sid).once('value');
+  const r = await db.ref('kartPlays/'+day+'/'+sid).transaction(function(cur){ cur = cur || 0; return cur >= allowedNow ? undefined : cur + 1; });
+  return r.committed;
+}
+async function ktOnStart(d){
+  if(ktSt.playing) return;
+  const day = todayStr(), ns = ktSt.names, mode = ns.length === 2 ? 2 : 1;
+  if(!ns.length) return;
+  ktSt.playing = true; ktSt.over = false; ktBarShow(false); ktPanelHide();
+  let ok = false;
+  try{
+    ok = await ktTakePlay(ns[0].id, day);
+    if(ok && mode === 2){
+      const ok2 = await ktTakePlay(ns[1].id, day);
+      if(!ok2){ ok = false; await db.ref('kartPlays/'+day+'/'+ns[0].id).transaction(function(c){ return Math.max(0, (c || 0) - 1); }); }
+    }
+  }catch(e){ console.error('kart start error', e); ok = false; }
+  if(!ok){ ktClose(); gameToast(mode === 2 ? '두 사람 모두 기회가 남아 있어야 해요' : '오늘 기회를 이미 다 썼어요'); return; }
+  ktSt.started = true; ktSt.startAt = Date.now(); ktSt.matchId = Date.now() + '_' + ns.map(function(n){ return n.id; }).join('_');
+}
+async function ktOnOver(d){
+  if(!ktSt.started || ktSt.over || ktSt.names.length !== 1) return;
+  const tm = Number(d.tm), sub = KT_SUBS.some(function(x){ return x[0] === d.sub; }) ? d.sub : 'mix';
+  if(!(tm > 0 && tm < 3600)) return;
+  ktSt.over = true; ktSt.playing = false; ktBarShow(true);
+  const st = ktSt.names[0], day = todayStr(), ok = ktNum(d.ok, 0), tot = ktNum(d.tot, 0);
+  let classBest = 0;
+  try{
+    const all = (await db.ref('kartBest/'+sub).once('value')).val() || {};
+    Object.keys(all).forEach(function(k){ if(all[k] && all[k].tm > 0 && (!classBest || all[k].tm < classBest)) classBest = all[k].tm; });
+  }catch(e){}
+  try{
+    await db.ref('kartDaily/'+day+'/'+sub+'/'+st.id).once('value');
+    await db.ref('kartDaily/'+day+'/'+sub+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, at: Date.now() } : cur; });
+    await db.ref('kartBest/'+sub+'/'+st.id).once('value');
+    await db.ref('kartBest/'+sub+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, date: day } : cur; });
+    await db.ref('kartLog/'+day).push({ id: st.id, name: st.name, sub: sub, tm: tm, ok: ok, tot: tot, at: Date.now() });
+  }catch(e){ console.error('kart save error', e); }
+  if(classBest > 0 && tm < classBest) gameToast('🎉 최고 기록 갱신 🎉', true);
+}
+async function ktOnOver2(d){
+  if(!ktSt.started || ktSt.over || ktSt.names.length !== 2) return;
+  const w = d.w === 2 ? 2 : 1, r = d.r || [];
+  ktSt.over = true; ktSt.playing = false; ktBarShow(true);
+  const day = todayStr(), C = ktConf(), win = ktSt.names[w - 1], lose = ktSt.names[2 - w];
+  try{
+    const mref = db.ref('kartMatch/'+day+'/'+ktSt.matchId);
+    await mref.once('value');
+    const claim = await mref.transaction(function(cur){ return cur ? undefined : { at: Date.now(), w: win.id }; });
+    if(!claim.committed) return;
+    let lost = 0;
+    if(C.stake.win > 0){ await awardPoints(win.id, C.stake.win); db.ref('pointLog/'+win.id).push({ delta: C.stake.win, reason: '카트 2인전 승리 (' + lose.name + ')', at: Date.now() }); }
+    if(C.stake.lose > 0){
+      await db.ref('points/'+lose.id).once('value');
+      await db.ref('points/'+lose.id).transaction(function(cur){ cur = cur || 0; lost = Math.min(cur, C.stake.lose); return cur - lost; });
+      if(lost > 0) db.ref('pointLog/'+lose.id).push({ delta: -lost, reason: '카트 2인전 패배 (' + win.name + ')', at: Date.now() });
+    }
+    const pl = function(i){ const x = r[i] || {}; const n = ktSt.names[i]; return { id: n.id, name: n.name, tm: x.dnf ? null : (Number(x.tm) || null), ok: ktNum(x.ok, 0), tot: ktNum(x.tot, 0), dnf: x.dnf ? 1 : 0 }; };
+    await mref.update({ sub: d.sub || 'mix', p: [pl(0), pl(1)], win: C.stake.win, lose: lost });
+    gameToast(win.name + ' 승리! +' + C.stake.win + '점' + (C.stake.lose > 0 ? ' · ' + lose.name + ' −' + lost + '점' : ''), true);
+  }catch(e){ console.error('kart match error', e); }
+}
+// ---- 랭킹 ----
+function ktRankCard(title, cls, rows){
+  rows = rows.filter(function(r){ return r && r.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; }).slice(0, 5);
+  return '<div class="gm-rank-card"><div class="gm-rank-head ' + cls + '">' + title + '</div>' + (rows.length ? rows.map(function(r, i){
+    return '<div class="gm-rank-row' + (i === 0 ? ' top' : '') + '"><span class="gm-rank-badge r' + (i + 1) + '">' + (i + 1) + '</span><span class="gm-rank-name">' + escapeHtml(r.name || '') + '</span><span class="gm-rank-score">' + r.tm.toFixed(1) + '초</span></div>'; }).join('')
+    : '<div class="gm-empty">아직 기록이 없어요</div>') + '</div>';
+}
+async function ktShowRank(){
+  const panel = document.getElementById('ktPanel');
+  let h = '<div class="kt-ph">랭킹</div><div style="margin:6px 0 4px;">';
+  KT_SUBS.forEach(function(x){ h += '<button class="kt-pb' + (ktRankSub === x[0] ? ' on' : '') + '" type="button" data-ks="' + x[0] + '" style="margin:2px 3px;padding:7px 16px;">' + x[1] + '</button>'; });
+  h += '</div>';
+  panel.innerHTML = h + '<div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:14px 0;">불러오는 중</div>';
+  panel.classList.add('open');
+  try{
+    const res = await Promise.all([db.ref('kartDaily/'+todayStr()+'/'+ktRankSub).once('value'), db.ref('kartBest/'+ktRankSub).once('value')]);
+    const d = res[0].val() || {}, b = res[1].val() || {};
+    panel.innerHTML = h + '<div class="gm-rank-wrap">' + ktRankCard('오늘의 랭킹', 'h0', Object.keys(d).map(function(k){ return d[k]; })) + ktRankCard('전체 최고 기록', 'h1', Object.keys(b).map(function(k){ return b[k]; })) + '</div><button class="kt-pb" type="button" id="ktPickCancel">닫기</button>';
+  }catch(e){ panel.innerHTML = h + '<div class="gm-empty">불러오지 못했어요</div><button class="kt-pb" type="button" id="ktPickCancel">닫기</button>'; }
+}
+// 지난 날짜의 과목별 상위 기록에 포인트 지급 (날짜·과목마다 한 번만)
+async function ktSettle(includeToday){
+  try{
+    const C = (function(){ return ktConf(); })();
+    const cfg = (await db.ref('config/kart').once('value')).val() || {};
+    const r = cfg.reward || {}; if(r.mode === 'off') return 0;
+    const topN = Math.max(1, ktNum(r.topN, 1)), pts = ktNum(r.points, 1);
+    const daily = (await db.ref('kartDaily').once('value')).val() || {};
+    const today = todayStr(), dates = Object.keys(daily).filter(function(d){ return d < today || (includeToday && d === today); }).sort();
+    let n = 0;
+    for(let i = 0; i < dates.length; i++){
+      const d = dates[i], subs = Object.keys(daily[d] || {});
+      for(let j = 0; j < subs.length; j++){
+        const sub = subs[j];
+        const claim = await db.ref('kartRewarded/'+d+'/'+sub).transaction(function(cur){ return cur ? undefined : { at: Date.now() }; });
+        if(!claim.committed) continue;
+        const rows = Object.keys(daily[d][sub]).map(function(id){ return { id: id, name: daily[d][sub][id].name, tm: daily[d][sub][id].tm }; }).filter(function(x){ return x.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
+        if(!rows.length) continue;
+        const cutoff = rows[Math.min(topN, rows.length) - 1].tm, winners = rows.filter(function(x){ return x.tm <= cutoff; });
+        if(pts !== 0){
+          const label = (KT_SUBS.filter(function(x){ return x[0] === sub; })[0] || [0, sub])[1];
+          for(let k = 0; k < winners.length; k++){ await awardPoints(winners[k].id, pts); await db.ref('pointLog/'+winners[k].id).push({ delta: pts, reason: '카트 레이싱 ' + d + ' ' + label + ' 상위 기록', at: Date.now() }); }
+        }
+        await db.ref('kartRewarded/'+d+'/'+sub).update({ winners: winners.map(function(w){ return w.name; }) });
+        n++;
+      }
+    }
+    return n;
+  }catch(e){ return 0; }
+}
+window.addEventListener('message', function(e){
+  const f = document.getElementById('ktFrame');
+  if(!f.contentWindow || e.source !== f.contentWindow) return;
+  const d = e.data || {};
+  if(d.type === 'kart-mode'){ ktSt.mode = d.mode === 2 ? 2 : 1; ktSt.names = []; ktSt.pickIdx = 0; ktSt.started = false; ktSt.playing = false; ktLayout(); ktShowPick(); }
+  else if(d.type === 'kart-start') ktOnStart(d);
+  else if(d.type === 'kart-over') ktOnOver(d);
+  else if(d.type === 'kart-over2') ktOnOver2(d);
+});
+document.getElementById('ktIconBtn').addEventListener('click', ktOpen);
+document.getElementById('ktCloseBtn').addEventListener('click', ktClose);
+document.getElementById('ktRankBtn').addEventListener('click', function(){ ktBarShow(false); ktShowRank(); });
+function ktAttachListener(){
+  db.ref('config/kart').on('value', function(snap){
+    ktCfg = snap.val(); ktOpenNow = ktIsOpen(); updateKtIcon();
+    if(!ktOpenNow && !ktSt.playing) ktClose();
+  });
+  setInterval(function(){
+    const o = ktIsOpen();
+    if(o !== ktOpenNow){ ktOpenNow = o; updateKtIcon(); if(!o && !ktSt.playing) ktClose(); }
+  }, 15000);
+}
+
 function pbAttachListener(){
   db.ref('config/prizeBoard').on('value', function(snap){
     const prev = pbCfg; pbCfg = snap.val();
@@ -3714,6 +3993,7 @@ function updateGameIcon(){
   updatePuzzleIcon();
   updateGroupIcon();
   updatePbIcon();
+  updateKtIcon();
 }
 function gameShowStep(name){
   document.getElementById('gameStepPick').style.display = name === 'pick' ? 'block' : 'none';
@@ -3963,10 +4243,11 @@ function attachRealtimeListeners(){
   grpAttachListener();
   pzAttachListener();
   pbAttachListener();
+  ktAttachListener();
   // 관리자 '모든 화면 새로고침' : config/reloadToken 이 처음 읽은 값과 달라지면, 아무것도 조작 중이 아닐 때 새로고침
   (function(){
     let base, got = false, timer = null;
-    const busyIds = ['classAlertOverlay','gameOverlay','puzzleOverlay','pzPicker','surveyOverlay','voteOverlay','imgOverlay','drawOverlay','luckyDrawOverlay','pbOverlay','pbPop'];
+    const busyIds = ['classAlertOverlay','gameOverlay','puzzleOverlay','pzPicker','surveyOverlay','voteOverlay','imgOverlay','drawOverlay','luckyDrawOverlay','pbOverlay','pbPop','ktWin'];
     function busy(){ return busyIds.some(function(id){ const e = document.getElementById(id); return !!(e && e.classList.contains('open')); }); }
     function tryReload(){ if(busy()){ timer = setTimeout(tryReload, 5000); return; } location.reload(); }
     db.ref('config/reloadToken').on('value', function(snap){
@@ -4015,6 +4296,7 @@ function attachRealtimeListeners(){
       if(document.getElementById('studyOverlay').style.display === 'block') return '독서실';
       if(op('classAlertOverlay')) return '교실 알림';
       if(op('gameOverlay')) return '펭귄 게임';
+      if(op('ktWin')) return '카트 레이싱';
       if(op('puzzleOverlay')) return '퍼즐';
       if(op('surveyOverlay')) return '설문';
       if(op('voteOverlay')) return '투표';
@@ -4055,7 +4337,7 @@ if(initFirebase()){
   });
   srAttach();   // 독서실 모드 (일시 정지와 같은 방식으로 화면을 덮음)
   attachClassAlertListener(); // 일시 정지 중에도 알림은 보여야 하므로 다른 로딩과 무관하게 바로 연결
-  loadAll().then(()=>{ attachRealtimeListeners(); settleGameRewards(false); });
+  loadAll().then(()=>{ attachRealtimeListeners(); settleGameRewards(false); ktSettle(false); });
   setInterval(()=>{ loadMeal({silent:true}); loadQuiz(); }, 5*60*1000);
 }
 // PWA 오프라인 캐싱(서비스워커)을 완전히 그만 쓰기로 함 - 기기마다 옛날 버전이 남아있는
