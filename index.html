@@ -488,6 +488,8 @@
   #ktWin{ display:none; position:fixed; z-index:4900; background:#dcebfa; border-radius:22px 22px 0 0; box-shadow:0 0 0 4px #fff, 0 6px 26px rgba(74,68,88,0.35); -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   #ktWin.open{ display:block; }
   #ktWin.full{ border-radius:0; box-shadow:none; }
+  #ktWin.mid{ border-radius:26px; }
+  #ktBack{ display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:4890; background:rgba(74,68,88,0.5); }
   #ktFrame{ position:absolute; top:0; left:0; width:100%; height:100%; border:0; border-radius:inherit; background:#dcebfa; display:block; }
   #ktBar{ position:absolute; right:6px; top:-42px; }
   #ktWin.full #ktBar{ top:8px; right:8px; z-index:3; }
@@ -1041,6 +1043,7 @@
   </div>
 </div>
 <div id="gameToast"></div>
+<div id="ktBack"></div>
 <div id="ktWin">
   <iframe id="ktFrame" title="카트 레이싱" allow="autoplay"></iframe>
   <div id="ktPanel"></div>
@@ -3538,8 +3541,8 @@ document.getElementById('pbTYes').addEventListener('click', async function(){
 /* ===== 카트 레이싱 (qcr.html을 아래쪽에 붙은 창으로 띄움) =====
    config/kart = { enabled(항상 켜기), limit, bonus:{att,quiz,puzzle}, reward:{mode,topN,points}, stake:{win,lose},
                    sched:{on,start,end,from,to,offDate} }   (공개 = enabled 이거나 자동 운영 시간 안)
-   kartPlays/{날짜}/{학생} = 시작 횟수 / kartDaily/{날짜}/{과목}/{학생} = {name,tm,ok,tot} / kartBest/{과목}/{학생}
-   kartLog/{날짜}, kartMatch/{날짜}/{판} = 2인전 결과, kartRewarded/{날짜}/{과목} = 상위 정산 표시
+   kartPlays/{날짜}/{학생} = 시작 횟수 / kartDay/{날짜}/{학생} = {name,tm,ok,tot,sub} (과목 상관없이 가장 빠른 기록) / kartTop/{학생}
+   kartLog/{날짜}, kartMatch/{날짜}/{판} = 2인전 결과, kartPaid/{날짜} = 상위 정산 표시
    흐름: 창이 열리면 게임의 모드 화면 → 모드를 누르면 이 화면의 이름 선택 → 이름이 정해지면 게임이 캐릭터·과목 화면으로 진행 */
 let ktCfg = null, ktOpenNow = false;
 let ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0 };
@@ -3567,28 +3570,30 @@ function updateKtIcon(){
 }
 function ktWinEl(){ return document.getElementById('ktWin'); }
 function ktLayout(){
-  const w = ktWinEl(), vw = window.innerWidth, vh = window.innerHeight;
-  const wide = vw >= 1000 && vw > vh * 1.3;
+  const w = ktWinEl(), vw = window.innerWidth, vh = window.innerHeight, back = document.getElementById('ktBack');
+  const wide = vw >= 1000 && vw > vh * 1.3, mid = wide && !ktSt.dock;
   let W, H;
   if(!wide){ W = vw; H = vh; }
+  else if(mid){ W = Math.min(vw - 40, 860); H = Math.min(Math.round(W * 0.62), Math.round(vh * 0.86)); }
   else if(ktSt.mode === 2){ W = vw; H = Math.round(Math.min(vh * 0.56, vw / 2 * 0.66)); }
   else { W = Math.round(vw * 0.42); H = Math.round(Math.min(vh * 0.56, W * 0.66)); }
-  w.style.width = W + 'px'; w.style.height = H + 'px'; w.style.left = Math.round((vw - W) / 2) + 'px'; w.style.bottom = '0px';
-  w.className = (w.className.indexOf('open') > -1 ? 'open' : '') + (wide ? '' : ' full');
+  w.style.width = W + 'px'; w.style.height = H + 'px'; w.style.left = Math.round((vw - W) / 2) + 'px'; w.style.bottom = (mid ? Math.round((vh - H) / 2) : 0) + 'px';
+  w.className = (w.className.indexOf('open') > -1 ? 'open' : '') + (wide ? '' : ' full') + (mid ? ' mid' : '');
+  back.style.display = (mid && w.className.indexOf('open') > -1) ? 'block' : 'none';
 }
 window.addEventListener('resize', function(){ if(ktWinEl().classList.contains('open')) ktLayout(); });
 function ktBarShow(on){ document.getElementById('ktBar').style.display = on ? 'block' : 'none'; }
 function ktPanelHide(){ document.getElementById('ktPanel').classList.remove('open'); }
 function ktOpen(){
   if(!ktIsOpen()) return;
-  ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0 };
+  ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0, dock:false };
   ktPanelHide(); ktBarShow(true);
   const w = ktWinEl(); w.classList.add('open'); ktLayout();
   document.getElementById('ktFrame').src = 'qcr.html?embed=1&t=' + Date.now();
 }
 function ktClose(){
   const w = ktWinEl(); if(!w.classList.contains('open')) return;
-  w.classList.remove('open'); w.className = '';
+  w.classList.remove('open'); w.className = ''; document.getElementById('ktBack').style.display = 'none';
   document.getElementById('ktFrame').src = 'about:blank';   // 소리/게임 멈춤
   ktPanelHide();
   ktSt.playing = false; ktSt.started = false;
@@ -3648,6 +3653,7 @@ document.getElementById('ktPanel').addEventListener('click', function(e){
   ktSt.names.push({ id: id, name: t.getAttribute('data-name') });
   if(ktSt.mode === 2 && ktSt.names.length < 2){ ktSt.pickIdx = 1; ktShowPick(); return; }
   ktPanelHide(); ktBarShow(true);
+  ktSt.dock = true; ktLayout();   // 이름까지 정해지면 창을 아래로 붙임
   ktToFrame({ type:'kart-names', names: ktSt.names.map(function(n){ return n.name; }) });
 });
 // ---- 시작 / 종료 ----
@@ -3681,14 +3687,14 @@ async function ktOnOver(d){
   const st = ktSt.names[0], day = todayStr(), ok = ktNum(d.ok, 0), tot = ktNum(d.tot, 0);
   let classBest = 0;
   try{
-    const all = (await db.ref('kartBest/'+sub).once('value')).val() || {};
+    const all = (await db.ref('kartTop').once('value')).val() || {};
     Object.keys(all).forEach(function(k){ if(all[k] && all[k].tm > 0 && (!classBest || all[k].tm < classBest)) classBest = all[k].tm; });
   }catch(e){}
   try{
-    await db.ref('kartDaily/'+day+'/'+sub+'/'+st.id).once('value');
-    await db.ref('kartDaily/'+day+'/'+sub+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, at: Date.now() } : cur; });
-    await db.ref('kartBest/'+sub+'/'+st.id).once('value');
-    await db.ref('kartBest/'+sub+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, date: day } : cur; });
+    await db.ref('kartDay/'+day+'/'+st.id).once('value');
+    await db.ref('kartDay/'+day+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, sub: sub, at: Date.now() } : cur; });
+    await db.ref('kartTop/'+st.id).once('value');
+    await db.ref('kartTop/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, sub: sub, date: day } : cur; });
     await db.ref('kartLog/'+day).push({ id: st.id, name: st.name, sub: sub, tm: tm, ok: ok, tot: tot, at: Date.now() });
   }catch(e){ console.error('kart save error', e); }
   if(classBest > 0 && tm < classBest) gameToast('🎉 최고 기록 갱신 🎉', true);
@@ -3724,43 +3730,34 @@ function ktRankCard(title, cls, rows){
 }
 async function ktShowRank(){
   const panel = document.getElementById('ktPanel');
-  let h = '<div class="kt-ph">랭킹</div><div style="margin:6px 0 4px;">';
-  KT_SUBS.forEach(function(x){ h += '<button class="kt-pb' + (ktRankSub === x[0] ? ' on' : '') + '" type="button" data-ks="' + x[0] + '" style="margin:2px 3px;padding:7px 16px;">' + x[1] + '</button>'; });
-  h += '</div>';
+  const h = '<div class="kt-ph">랭킹</div><div class="kt-ps">과목 상관없이 가장 빠른 기록</div>';
   panel.innerHTML = h + '<div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:14px 0;">불러오는 중</div>';
   panel.classList.add('open');
   try{
-    const res = await Promise.all([db.ref('kartDaily/'+todayStr()+'/'+ktRankSub).once('value'), db.ref('kartBest/'+ktRankSub).once('value')]);
+    const res = await Promise.all([db.ref('kartDay/'+todayStr()).once('value'), db.ref('kartTop').once('value')]);
     const d = res[0].val() || {}, b = res[1].val() || {};
     panel.innerHTML = h + '<div class="gm-rank-wrap">' + ktRankCard('오늘의 랭킹', 'h0', Object.keys(d).map(function(k){ return d[k]; })) + ktRankCard('전체 최고 기록', 'h1', Object.keys(b).map(function(k){ return b[k]; })) + '</div><button class="kt-pb" type="button" id="ktPickCancel">닫기</button>';
   }catch(e){ panel.innerHTML = h + '<div class="gm-empty">불러오지 못했어요</div><button class="kt-pb" type="button" id="ktPickCancel">닫기</button>'; }
 }
-// 지난 날짜의 과목별 상위 기록에 포인트 지급 (날짜·과목마다 한 번만)
+// 지난 날짜의 상위 기록(과목 상관없이)에 포인트 지급 (날짜마다 한 번만)
 async function ktSettle(includeToday){
   try{
-    const C = (function(){ return ktConf(); })();
     const cfg = (await db.ref('config/kart').once('value')).val() || {};
     const r = cfg.reward || {}; if(r.mode === 'off') return 0;
     const topN = Math.max(1, ktNum(r.topN, 1)), pts = ktNum(r.points, 1);
-    const daily = (await db.ref('kartDaily').once('value')).val() || {};
+    const daily = (await db.ref('kartDay').once('value')).val() || {};
     const today = todayStr(), dates = Object.keys(daily).filter(function(d){ return d < today || (includeToday && d === today); }).sort();
     let n = 0;
     for(let i = 0; i < dates.length; i++){
-      const d = dates[i], subs = Object.keys(daily[d] || {});
-      for(let j = 0; j < subs.length; j++){
-        const sub = subs[j];
-        const claim = await db.ref('kartRewarded/'+d+'/'+sub).transaction(function(cur){ return cur ? undefined : { at: Date.now() }; });
-        if(!claim.committed) continue;
-        const rows = Object.keys(daily[d][sub]).map(function(id){ return { id: id, name: daily[d][sub][id].name, tm: daily[d][sub][id].tm }; }).filter(function(x){ return x.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
-        if(!rows.length) continue;
-        const cutoff = rows[Math.min(topN, rows.length) - 1].tm, winners = rows.filter(function(x){ return x.tm <= cutoff; });
-        if(pts !== 0){
-          const label = (KT_SUBS.filter(function(x){ return x[0] === sub; })[0] || [0, sub])[1];
-          for(let k = 0; k < winners.length; k++){ await awardPoints(winners[k].id, pts); await db.ref('pointLog/'+winners[k].id).push({ delta: pts, reason: '카트 레이싱 ' + d + ' ' + label + ' 상위 기록', at: Date.now() }); }
-        }
-        await db.ref('kartRewarded/'+d+'/'+sub).update({ winners: winners.map(function(w){ return w.name; }) });
-        n++;
-      }
+      const d = dates[i];
+      const claim = await db.ref('kartPaid/'+d).transaction(function(cur){ return cur ? undefined : { at: Date.now() }; });
+      if(!claim.committed) continue;
+      const rows = Object.keys(daily[d] || {}).map(function(id){ return { id: id, name: daily[d][id].name, tm: daily[d][id].tm }; }).filter(function(x){ return x.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
+      if(!rows.length) continue;
+      const cutoff = rows[Math.min(topN, rows.length) - 1].tm, winners = rows.filter(function(x){ return x.tm <= cutoff; });
+      if(pts !== 0){ for(let k = 0; k < winners.length; k++){ await awardPoints(winners[k].id, pts); await db.ref('pointLog/'+winners[k].id).push({ delta: pts, reason: '카트 레이싱 ' + d + ' 상위 기록', at: Date.now() }); } }
+      await db.ref('kartPaid/'+d).update({ winners: winners.map(function(w){ return w.name; }) });
+      n++;
     }
     return n;
   }catch(e){ return 0; }
@@ -3770,6 +3767,7 @@ window.addEventListener('message', function(e){
   if(!f.contentWindow || e.source !== f.contentWindow) return;
   const d = e.data || {};
   if(d.type === 'kart-mode'){ ktSt.mode = d.mode === 2 ? 2 : 1; ktSt.names = []; ktSt.pickIdx = 0; ktSt.started = false; ktSt.playing = false; ktLayout(); ktShowPick(); }
+  else if(d.type === 'kart-home'){ if(ktSt.playing) return; ktSt.names = []; ktSt.mode = 1; ktSt.started = false; ktSt.dock = false; ktPanelHide(); ktBarShow(true); ktLayout(); }
   else if(d.type === 'kart-start') ktOnStart(d);
   else if(d.type === 'kart-over') ktOnOver(d);
   else if(d.type === 'kart-over2') ktOnOver2(d);
