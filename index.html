@@ -502,7 +502,14 @@
   .kt-pb{ display:inline-block; border:none; font-family:inherit; font-size:14px; font-weight:800; padding:9px 22px; margin:8px 5px 0; border-radius:18px; background:#eaf1f8; color:#5b7fa6; cursor:pointer; }
   .kt-pb.on{ background:#7db8e6; color:#fff; }
   #ktPanel .gm-pill{ width:104px; height:58px; margin:4px; padding:8px 4px; }
-  #ktPanel .gm-pill.sel{ outline:3px solid #7db8e6; }
+  #ktPanel .gm-pill.sel{ box-shadow:0 0 0 3px #5aa5de, 0 0 16px rgba(90,165,222,0.75); }
+  .kt-slots{ margin:6px 0 12px; }
+  .kt-slot{ display:inline-block; vertical-align:top; min-width:130px; margin:0 5px; padding:7px 16px; border:2px solid #cfe3f5; border-radius:16px; background:#fff; font-family:inherit; cursor:pointer; text-align:center; }
+  .kt-slot b{ font-family:'MapleStory','Jua',sans-serif; font-weight:700; font-size:13px; color:#3b78b5; margin-right:8px; }
+  .kt-slot span{ font-weight:800; font-size:15px; color:#9aaabd; }
+  .kt-slot.has span{ color:#2b4a6d; }
+  .kt-slot.act{ border-color:#5aa5de; box-shadow:0 0 0 3px rgba(121,179,236,0.35), 0 0 14px rgba(90,165,222,0.55); }
+  .kt-pb.off{ opacity:0.45; cursor:default; }
   #ktPanel .gm-rank-card{ flex:1 1 240px; text-align:left; }
   #pbOverlay, #pbPop{ position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(74,68,88,0.5); display:-webkit-box; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .22s ease, visibility 0s linear .22s; }
   #pbOverlay{ z-index:300; } #pbPop{ z-index:310; background:rgba(74,68,88,0.38); }
@@ -3545,7 +3552,7 @@ document.getElementById('pbTYes').addEventListener('click', async function(){
    kartLog/{날짜}, kartMatch/{날짜}/{판} = 2인전 결과, kartPaid/{날짜} = 상위 정산 표시
    흐름: 창이 열리면 게임의 모드 화면 → 모드를 누르면 이 화면의 이름 선택 → 이름이 정해지면 게임이 캐릭터·과목 화면으로 진행 */
 let ktCfg = null, ktOpenNow = false;
-let ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0 };
+let ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0, dock:false, slots:[null,null], active:0 };
 let ktRankSub = 'mix', ktRankScope = 'today', ktPickReq = 0;
 const KT_SUBS = [['mix','섞어서'],['en','영어'],['math','수학']];
 function ktNum(x, d){ const n = parseInt(x, 10); return n >= 0 ? n : d; }
@@ -3586,7 +3593,7 @@ function ktBarShow(on){ document.getElementById('ktBar').style.display = on ? 'b
 function ktPanelHide(){ document.getElementById('ktPanel').classList.remove('open'); }
 function ktOpen(){
   if(!ktIsOpen()) return;
-  ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0, dock:false };
+  ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0, dock:false, slots:[null,null], active:0 };
   ktPanelHide(); ktBarShow(true);
   const w = ktWinEl(); w.classList.add('open'); ktLayout();
   document.getElementById('ktFrame').src = 'qcr.html?embed=1&t=' + Date.now();
@@ -3621,40 +3628,59 @@ async function ktAllowedLoader(){
   };
 }
 // ---- 이름 선택 (게임에서 모드를 누르면 뜸) ----
+// 2인 모드: 위의 1P/2P 칸이 지금 고른 이름을 보여 주고, 칸을 눌러 바꿀 자리를 정함. 고른 이름을 다시 누르면 취소.
+let ktPickData = null;
 async function ktShowPick(){
   const req = ++ktPickReq, panel = document.getElementById('ktPanel');
-  const two = ktSt.mode === 2, idx = ktSt.pickIdx;
-  panel.innerHTML = '<div class="kt-ph">이름 선택</div><div class="kt-ps">' + (two ? (idx === 0 ? '첫 번째 사람' : '두 번째 사람') : '') + '&nbsp;</div><div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:14px 0;">불러오는 중</div>';
+  panel.innerHTML = '<div class="kt-ph">이름 선택</div><div style="font-size:13px;font-weight:700;color:#8aa3bd;padding:14px 0;">불러오는 중</div>';
   panel.classList.add('open'); ktBarShow(false);
   try{
     const res = await Promise.all([getRosterList(), db.ref('kartPlays/'+todayStr()).once('value'), ktAllowedLoader()]);
     if(req !== ktPickReq) return;
-    const plays = res[1].val() || {}, allowedOf = res[2];
-    const taken = ktSt.names.map(function(n){ return n.id; });
-    let h = '<div class="kt-ph">이름 선택</div><div class="kt-ps">' + (two ? (idx === 0 ? '첫 번째 사람' : '두 번째 사람 · 기회가 남은 사람만 고를 수 있어요') : '') + '&nbsp;</div><div>';
-    res[0].forEach(function(st, i){
-      const allowed = allowedOf(st.id), left = allowed - (plays[st.id] || 0);
-      const dis = left <= 0 || taken.indexOf(st.id) > -1;
-      h += dis ? '<button class="gm-pill done" type="button" disabled>' + escapeHtml(st.name) + '<small>' + (taken.indexOf(st.id) > -1 ? '선택됨' : ((plays[st.id] || 0) > 0 ? '완료' : '0번')) + '</small></button>'
-        : '<button class="gm-pill p' + (i % 5) + '" type="button" data-id="' + st.id + '" data-name="' + escapeHtml(st.name) + '">' + escapeHtml(st.name) + '<small>' + left + '번 남음</small></button>';
-    });
-    h += '</div><button class="kt-pb" type="button" id="ktPickCancel">취소</button>';
-    panel.innerHTML = h;
+    ktPickData = { roster: res[0], plays: res[1].val() || {}, allowedOf: res[2] };
+    ktSt.slots = [null, null]; ktSt.active = 0;
+    ktRenderPick();
   }catch(e){ console.error('kart pick error', e); panel.innerHTML = '<div class="kt-ph">불러오지 못했어요</div><button class="kt-pb" type="button" id="ktPickCancel">취소</button>'; }
 }
-document.getElementById('ktPanel').addEventListener('click', function(e){
-  let t = e.target;
-  while(t && t !== this && !(t.getAttribute && (t.getAttribute('data-id') || t.id === 'ktPickCancel' || t.getAttribute('data-ks') || t.getAttribute('data-kc')))) t = t.parentNode;
-  if(!t || t === this) return;
-  if(t.id === 'ktPickCancel'){ ktPanelHide(); ktBarShow(true); ktToFrame({ type:'kart-cancel' }); return; }
-  if(t.getAttribute('data-ks')){ ktRankSub = t.getAttribute('data-ks'); ktShowRank(); return; }
-  if(t.getAttribute('data-kc')){ ktRankScope = t.getAttribute('data-kc'); ktShowRank(); return; }
-  const id = t.getAttribute('data-id'); if(!id) return;
-  ktSt.names.push({ id: id, name: t.getAttribute('data-name') });
-  if(ktSt.mode === 2 && ktSt.names.length < 2){ ktSt.pickIdx = 1; ktShowPick(); return; }
+function ktRenderPick(){
+  const D = ktPickData, panel = document.getElementById('ktPanel'), two = ktSt.mode === 2, sl = ktSt.slots;
+  let h = '<div class="kt-ph">이름 선택</div>';
+  if(two){
+    h += '<div class="kt-slots">';
+    for(let i = 0; i < 2; i++) h += '<button class="kt-slot' + (ktSt.active === i ? ' act' : '') + (sl[i] ? ' has' : '') + '" type="button" data-kslot="' + i + '"><b>' + (i + 1) + 'P</b><span>' + (sl[i] ? escapeHtml(sl[i].name) : '선택 안 함') + '</span></button>';
+    h += '</div>';
+  }else h += '<div class="kt-ps">&nbsp;</div>';
+  h += '<div>';
+  D.roster.forEach(function(st, i){
+    const left = D.allowedOf(st.id) - (D.plays[st.id] || 0);
+    const si = two ? (sl[0] && sl[0].id === st.id ? 0 : (sl[1] && sl[1].id === st.id ? 1 : -1)) : -1;
+    h += left <= 0 ? '<button class="gm-pill done" type="button" disabled>' + escapeHtml(st.name) + '<small>' + ((D.plays[st.id] || 0) > 0 ? '완료' : '0번') + '</small></button>'
+      : '<button class="gm-pill p' + (i % 5) + (si > -1 ? ' sel' : '') + '" type="button" data-id="' + st.id + '" data-name="' + escapeHtml(st.name) + '">' + escapeHtml(st.name) + '<small>' + (si > -1 ? (si + 1) + 'P' : left + '번 남음') + '</small></button>';
+  });
+  h += '</div><button class="kt-pb" type="button" id="ktPickCancel">취소</button>';
+  if(two) h += '<button class="kt-pb on' + (sl[0] && sl[1] ? '' : ' off') + '" type="button" id="ktPickOk">시작</button>';
+  panel.innerHTML = h;
+}
+function ktPickDone(){
   ktPanelHide(); ktBarShow(true);
   ktSt.dock = true; ktLayout();   // 이름까지 정해지면 창을 아래로 붙임
   ktToFrame({ type:'kart-names', names: ktSt.names.map(function(n){ return n.name; }) });
+}
+document.getElementById('ktPanel').addEventListener('click', function(e){
+  let t = e.target;
+  while(t && t !== this && !(t.getAttribute && (t.getAttribute('data-id') || t.id === 'ktPickCancel' || t.id === 'ktPickOk' || t.getAttribute('data-kslot') !== null && t.getAttribute('data-kslot') !== undefined))) t = t.parentNode;
+  if(!t || t === this) return;
+  if(t.id === 'ktPickCancel'){ ktPanelHide(); ktBarShow(true); ktToFrame({ type:'kart-cancel' }); return; }
+  if(t.id === 'ktPickOk'){ if(ktSt.slots[0] && ktSt.slots[1]){ ktSt.names = [ktSt.slots[0], ktSt.slots[1]]; ktPickDone(); } return; }
+  const ks = t.getAttribute('data-kslot');
+  if(ks !== null && ks !== undefined){ ktSt.active = parseInt(ks, 10); ktRenderPick(); return; }
+  const id = t.getAttribute('data-id'); if(!id) return;
+  const pick = { id: id, name: t.getAttribute('data-name') };
+  if(ktSt.mode !== 2){ ktSt.names = [pick]; ktPickDone(); return; }
+  const sl = ktSt.slots, cur = sl[0] && sl[0].id === id ? 0 : (sl[1] && sl[1].id === id ? 1 : -1);
+  if(cur > -1){ sl[cur] = null; ktSt.active = cur; }
+  else{ sl[ktSt.active] = pick; const em = sl[0] ? (sl[1] ? -1 : 1) : 0; if(em > -1) ktSt.active = em; }
+  ktRenderPick();
 });
 // ---- 시작 / 종료 ----
 async function ktTakePlay(sid, day){
@@ -3685,7 +3711,7 @@ async function ktOnOver(d){
   if(!(tm > 0 && tm < 3600)) return;
   ktSt.over = true; ktSt.playing = false; ktBarShow(true);
   const st = ktSt.names[0], day = todayStr(), ok = ktNum(d.ok, 0), tot = ktNum(d.tot, 0);
-  let classBest = 0;
+  let classBest = 0, saved = false;
   try{
     const all = (await db.ref('kartTop').once('value')).val() || {};
     Object.keys(all).forEach(function(k){ if(all[k] && all[k].tm > 0 && (!classBest || all[k].tm < classBest)) classBest = all[k].tm; });
@@ -3696,8 +3722,11 @@ async function ktOnOver(d){
     await db.ref('kartTop/'+st.id).once('value');
     await db.ref('kartTop/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, sub: sub, date: day } : cur; });
     await db.ref('kartLog/'+day).push({ id: st.id, name: st.name, sub: sub, tm: tm, ok: ok, tot: tot, at: Date.now() });
+    saved = true;
   }catch(e){ console.error('kart save error', e); }
-  if(classBest > 0 && tm < classBest) gameToast('🎉 최고 기록 갱신 🎉', true);
+  if(!saved) gameToast('기록을 저장하지 못했어요');
+  else if(classBest > 0 && tm < classBest) gameToast('🎉 최고 기록 갱신 🎉', true);
+  else gameToast(st.name + ' · ' + tm.toFixed(1) + '초 기록 저장');
 }
 async function ktOnOver2(d){
   if(!ktSt.started || ktSt.over || ktSt.names.length !== 2) return;

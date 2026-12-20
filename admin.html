@@ -842,7 +842,7 @@
             </div>
           </div>
           <div class="field"><label>1인 모드 포인트 지급 방식</label>
-            <select id="ktaRMode"><option value="daily-top">과목별 매일 상위 기록자에게 지급 (다음 날 자동 정산)</option><option value="off">지급 안 함 (기록만 남김)</option></select>
+            <select id="ktaRMode"><option value="daily-top">매일 상위 기록자에게 지급 — 과목 상관없이 (다음 날 자동 정산)</option><option value="off">지급 안 함 (기록만 남김)</option></select>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <div class="field" style="flex:1; min-width:160px;"><label>상위 몇 명? (동점이면 같이)</label><input type="number" id="ktaRTop" min="1" max="10" value="1"></div>
@@ -860,6 +860,18 @@
         <div class="section">
           <h3>오늘 1인 기록 <span id="ktaDayCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
           <div id="ktaDaily"></div>
+        </div>
+        <div class="section">
+          <h3>전체 최고 기록</h3>
+          <div id="ktaTop"></div>
+        </div>
+        <div class="section">
+          <h3>오늘 플레이 현황</h3>
+          <p class="hint" style="margin-top:-4px;">횟수를 초기화하면 그 학생이 오늘 다시 플레이할 수 있어요. 2인전도 한 판에 한 번씩 써요.</p>
+          <div id="ktaPlays"></div>
+          <div class="divider"></div>
+          <button class="btn danger" id="ktaResetAll" type="button">카트 기록 전체 초기화</button>
+          <span class="msg" id="ktaResetMsg"></span>
         </div>
         <div class="section">
           <h3>오늘 2인전 <span id="ktaMatchCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
@@ -3974,9 +3986,9 @@ document.getElementById('gameSettleBtn').addEventListener('click', async ()=>{
   setTimeout(()=> msgEl.textContent = '', 3000);
 });
 // 오늘 학생별 플레이 가능 횟수(기본 + 출석/퀴즈/퍼즐 보너스). index.html과 같은 기준
-async function gameAllowedLoaderA(limit){
+async function gameAllowedLoaderA(limit, bonusOverride){
   const d = todayStr();
-  const bv = (await db.ref('config/gameBonus').once('value')).val() || {};
+  const bv = bonusOverride || (await db.ref('config/gameBonus').once('value')).val() || {};
   const g = function(x){ const n = parseInt(x,10); return n >= 0 ? n : 1; };
   const b = { att: g(bv.att), quiz: g(bv.quiz), puzzle: g(bv.puzzle) };
   const dayStart = new Date(d + 'T00:00:00').getTime();
@@ -4139,7 +4151,7 @@ function pbaSlotsAttach(){
 
 /* ---------- 카트 레이싱 ----------
    config/kart = {enabled, limit, bonus:{att,quiz,puzzle}, reward:{mode,topN,points}, stake:{win,lose}, sched:{on,start,end,from,to,offDate}}
-   kartPlays/{날짜}/{학생}, kartDaily/{날짜}/{과목}/{학생}={name,tm,ok,tot}, kartBest/{과목}/{학생}, kartMatch/{날짜}/{판}, kartRewarded/{날짜}/{과목} */
+   kartPlays/{날짜}/{학생}, kartDay/{날짜}/{학생}={name,tm,ok,tot,sub}(과목 상관없이 가장 빠른 기록), kartTop/{학생}, kartMatch/{날짜}/{판}, kartPaid/{날짜} */
 const KTA_SUBS = [['mix','섞어서'],['en','영어'],['math','수학']];
 let ktaCfg = {};
 function ktaN(x, d){ const n = parseInt(x, 10); return n >= 0 ? n : d; }
@@ -4167,16 +4179,25 @@ function ktaRenderCfg(){
   document.getElementById('ktaStatus').textContent = '지금 학생 화면: ' + (open ? '열려 있음' : '닫혀 있음') + (s.on ? ' · 자동 ' + (s.start || '12:30') + '~' + (s.end || '13:10') + (s.from ? ' (' + s.from.slice(5) + '~' + (s.to || '').slice(5) + ')' : '') : '');
 }
 function ktaFlash(id, t){ const m = document.getElementById(id); m.textContent = t; setTimeout(function(){ m.textContent = ''; }, 2400); }
-function ktaRenderDay(daily){
-  let h = '', n = 0;
-  KTA_SUBS.forEach(function(x){
-    const d = daily[x[0]] || {}, rows = Object.keys(d).map(function(k){ return d[k]; }).filter(function(r){ return r && r.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
-    n += rows.length;
-    h += '<div class="pba-grp"><div class="pba-gh">' + x[1] + '<span class="t">' + rows.length + '명</span></div>';
-    h += rows.length ? rows.map(function(r, i){ return '<div class="pba-it"><b>' + (i + 1) + '등 ' + escapeHtml(r.name || '') + '</b><span class="sp"></span><span class="t">' + r.tm.toFixed(1) + '초 · 정답 ' + (r.ok || 0) + '/' + (r.tot || 0) + '</span></div>'; }).join('') : '<div class="pba-it"><span class="t" style="margin-left:0;">기록 없음</span></div>';
-    h += '</div>';
-  });
-  document.getElementById('ktaDaily').innerHTML = h; document.getElementById('ktaDayCnt').textContent = n ? n + '건' : '';
+function ktaRenderDay(d){
+  const rows = Object.keys(d).map(function(k){ return Object.assign({ id: k }, d[k]); }).filter(function(r){ return r && r.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
+  const lab = function(x){ const f = KTA_SUBS.filter(function(q){ return q[0] === x; })[0]; return f ? f[1] : ''; };
+  document.getElementById('ktaDaily').innerHTML = rows.length ? rows.map(function(r, i){ return '<div class="pba-it"><b>' + (i + 1) + '등 ' + escapeHtml(r.name || '') + '</b><span class="t">' + lab(r.sub) + '</span><span class="sp"></span><span class="t">' + r.tm.toFixed(1) + '초 · 정답 ' + (r.ok || 0) + '/' + (r.tot || 0) + '</span><button class="pba-b gray" type="button" data-kdd="' + r.id + '">삭제</button></div>'; }).join('') : '<p class="hint">기록 없음</p>';
+  document.getElementById('ktaDayCnt').textContent = rows.length ? rows.length + '명' : '';
+}
+function ktaRenderTop(d){
+  const rows = Object.keys(d).map(function(k){ return Object.assign({ id: k }, d[k]); }).filter(function(r){ return r && r.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; }).slice(0, 10);
+  document.getElementById('ktaTop').innerHTML = rows.length ? rows.map(function(r, i){ return '<div class="pba-it"><b>' + (i + 1) + '등 ' + escapeHtml(r.name || '') + '</b><span class="sp"></span><span class="t">' + r.tm.toFixed(1) + '초 · ' + (r.date || '') + '</span><button class="pba-b gray" type="button" data-ktd="' + r.id + '">삭제</button></div>'; }).join('') : '<p class="hint">기록 없음</p>';
+}
+async function ktaRenderPlays(){
+  try{
+    const res = await Promise.all([db.ref('kartPlays/' + todayStr()).once('value'), getRosterList(), gameAllowedLoaderA(ktaN(ktaCfg.limit, 1), ktaCfg.bonus || {})]);
+    const plays = res[0].val() || {}, allowedOf = res[2];
+    document.getElementById('ktaPlays').innerHTML = res[1].length ? res[1].map(function(s){
+      const n = plays[s.id] || 0, al = allowedOf(s.id);
+      return '<div class="roster-row"><span class="name">' + escapeHtml(s.name) + '</span><span style="font-weight:700; margin-right:8px; color:' + (n >= al ? '#e0556f' : 'var(--muted)') + ';">' + n + ' / ' + al + '</span><button class="btn secondary" type="button" data-kr="' + s.id + '" style="margin:0;">초기화</button></div>';
+    }).join('') : '<p class="hint">등록된 학생이 없어요.</p>';
+  }catch(e){ console.error('kart plays error', e); }
 }
 function ktaRenderMatches(m){
   const keys = Object.keys(m || {}).filter(function(k){ return m[k] && m[k].p; }).sort().reverse();
@@ -4191,25 +4212,19 @@ async function ktaSettle(includeToday){
   try{
     const cfg = (await db.ref('config/kart').once('value')).val() || {}, r = cfg.reward || {}; if(r.mode === 'off') return 0;
     const topN = Math.max(1, ktaN(r.topN, 1)), pts = ktaN(r.points, 1);
-    const daily = (await db.ref('kartDaily').once('value')).val() || {}, today = todayStr();
+    const daily = (await db.ref('kartDay').once('value')).val() || {}, today = todayStr();
     const dates = Object.keys(daily).filter(function(d){ return d < today || (includeToday && d === today); }).sort();
     let n = 0;
     for(let i = 0; i < dates.length; i++){
-      const d = dates[i], subs = Object.keys(daily[d] || {});
-      for(let j = 0; j < subs.length; j++){
-        const sub = subs[j];
-        const claim = await db.ref('kartRewarded/'+d+'/'+sub).transaction(function(cur){ return cur ? undefined : { at: Date.now() }; });
-        if(!claim.committed) continue;
-        const rows = Object.keys(daily[d][sub]).map(function(id){ return { id: id, name: daily[d][sub][id].name, tm: daily[d][sub][id].tm }; }).filter(function(x){ return x.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
-        if(!rows.length) continue;
-        const cutoff = rows[Math.min(topN, rows.length) - 1].tm, winners = rows.filter(function(x){ return x.tm <= cutoff; });
-        if(pts !== 0){
-          const label = (KTA_SUBS.filter(function(x){ return x[0] === sub; })[0] || [0, sub])[1];
-          for(let k = 0; k < winners.length; k++){ await awardPoints(winners[k].id, pts); await db.ref('pointLog/'+winners[k].id).push({ delta: pts, reason: '카트 레이싱 ' + d + ' ' + label + ' 상위 기록', at: Date.now() }); }
-        }
-        await db.ref('kartRewarded/'+d+'/'+sub).update({ winners: winners.map(function(w){ return w.name; }) });
-        n++;
-      }
+      const d = dates[i];
+      const claim = await db.ref('kartPaid/'+d).transaction(function(cur){ return cur ? undefined : { at: Date.now() }; });
+      if(!claim.committed) continue;
+      const rows = Object.keys(daily[d] || {}).map(function(id){ return { id: id, name: daily[d][id].name, tm: daily[d][id].tm }; }).filter(function(x){ return x.tm > 0; }).sort(function(a, b){ return a.tm - b.tm; });
+      if(!rows.length) continue;
+      const cutoff = rows[Math.min(topN, rows.length) - 1].tm, winners = rows.filter(function(x){ return x.tm <= cutoff; });
+      if(pts !== 0){ for(let k = 0; k < winners.length; k++){ await awardPoints(winners[k].id, pts); await db.ref('pointLog/'+winners[k].id).push({ delta: pts, reason: '카트 레이싱 ' + d + ' 상위 기록', at: Date.now() }); } }
+      await db.ref('kartPaid/'+d).update({ winners: winners.map(function(w){ return w.name; }) });
+      n++;
     }
     return n;
   }catch(e){ return 0; }
@@ -4217,7 +4232,18 @@ async function ktaSettle(includeToday){
 function ktaInit(){
   db.ref('config/kart').on('value', function(snap){ ktaCfg = snap.val() || {}; ktaRenderCfg(); });
   setInterval(ktaRenderCfg, 30000);
-  db.ref('kartDaily/' + todayStr()).on('value', function(snap){ ktaRenderDay(snap.val() || {}); });
+  db.ref('kartDay/' + todayStr()).on('value', function(snap){ ktaRenderDay(snap.val() || {}); });
+  db.ref('kartDay/' + todayStr()).on('value', ktaRenderPlays);
+  db.ref('kartPlays/' + todayStr()).on('value', ktaRenderPlays);
+  db.ref('kartTop').on('value', function(snap){ ktaRenderTop(snap.val() || {}); });
+  document.getElementById('ktaPlays').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-kr'); if(k){ await db.ref('kartPlays/' + todayStr() + '/' + k).remove(); ktaRenderPlays(); } });
+  document.getElementById('ktaDaily').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-kdd'); if(k && confirm('오늘 랭킹에서 이 기록을 삭제할까요?')) await db.ref('kartDay/' + todayStr() + '/' + k).remove(); });
+  document.getElementById('ktaTop').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-ktd'); if(k && confirm('전체 최고 기록에서 이 기록을 삭제할까요?')) await db.ref('kartTop/' + k).remove(); });
+  document.getElementById('ktaResetAll').addEventListener('click', async function(){
+    if(!confirm('카트 레이싱의 오늘/전체 기록, 플레이 횟수, 2인전 기록, 정산 표시를 모두 지울까요?\n(이미 지급·차감된 포인트는 그대로 남아요)')) return;
+    await Promise.all(['kartDay', 'kartTop', 'kartPlays', 'kartPaid', 'kartMatch', 'kartLog', 'kartDaily', 'kartBest', 'kartRewarded'].map(function(p){ return db.ref(p).remove(); }));
+    ktaFlash('ktaResetMsg', '초기화했어요 ✓'); ktaRenderPlays();
+  });
   db.ref('kartMatch/' + todayStr()).on('value', function(snap){ ktaRenderMatches(snap.val() || {}); });
   document.getElementById('ktaEnabled').addEventListener('click', function(){ db.ref('config/kart/enabled').set(!(ktaCfg.enabled === true)); });
   document.getElementById('ktaAuto').addEventListener('click', async function(){
