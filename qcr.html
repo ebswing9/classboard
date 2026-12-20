@@ -571,7 +571,7 @@ function update(dt){
   var tg=70*S/S,th=Math.atan2(P[(i+6)%N].y-P[i].y,P[(i+6)%N].x-P[i].x);
   steerV+=(steer-steerV)*Math.min(1,dt*5);k.h+=steerV*1.8*dt+norm(th-k.h)*(off?0:1.2)*(steer?.3:1)*dt;
   if(off)cleanT=Math.max(0,cleanT-dt*5);else cleanT+=dt;if(Math.abs(steer)<.01&&!off)stT=Math.min(4,stT+dt*(wT>0?.4:(stT<2?.7:1)));else stT=Math.max(0,stT-dt*.5);var tv=200*(off?.3:1)*(1-.02*Math.abs(steerV))*Math.min(2.8,(1+.02*cleanT)*(1+.3*stT));if(boostT>0){tv+=76*boostM;boostT-=dt}if(slowT>0){tv*=.6;slowT-=dt}if(wT>0)wT-=dt;if(spinT>0){tv*=.6;spinT-=dt;spinA+=dt*12}else spinA=0;
-  k.sp+=(tv-k.sp)*Math.min(1,dt*(tv>k.sp?(wT>0?1.1:2.2):3));PX0=k.x;PY0=k.y;k.x+=Math.cos(k.h)*k.sp*dt;k.y+=Math.sin(k.h)*k.sp*dt;
+  k.sp+=(tv-k.sp)*Math.min(1,dt*(tv>k.sp?(wT>0?.5:2.2):3));PX0=k.x;PY0=k.y;k.x+=Math.cos(k.h)*k.sp*dt;k.y+=Math.sin(k.h)*k.sp*dt;
   var ex=Math.abs(lat)-(HWI[i]+110);if(ex>0){var sg=lat>0?1:-1;k.x-=NM[i].x*ex*sg;k.y-=NM[i].y*ex*sg;k.sp*=.93}
   if(hitCool>0)hitCool-=dt;shake=Math.max(0,shake-dt*2.5);
   for(var o=0;o<trees.length;o++){var tr=trees[o];if(tr.visible){var ox=k.x-tr.userData.x,oy=k.y-tr.userData.y,dd2=ox*ox+oy*oy;if(dd2<14*14){var dl=Math.sqrt(dd2)||1;k.x+=ox/dl*(14-dl);k.y+=oy/dl*(14-dl);if(hitCool<=0){hitCool=1;cleanT=0;stT=0;spinT=.5;k.sp*=.55;shake=.6;msg('💥','#ffffff',800)}else{cleanT=0;stT=0;k.sp*=.96}}}}railHit();if(window.qkHit)qkHit();
@@ -597,7 +597,7 @@ function showResult(){if(window.QK2){state='done';['bl','br'].forEach(function(i
  if(wrongs.length)h+='<div class="rev"><div class="rh">틀린 문제 복습</div><div id="wl">'+wrongs.map(function(w){return'<div>'+w.q+' → 정답 <b>'+w.a+'</b> (내 선택: '+w.c+')</div>'}).join('')+'</div></div>';else h+='<div class="rev"><div class="rh">전부 정답</div></div>';
  h+='<div class="row"><button class="chip" id="home">처음으로</button><button class="go" id="again">다시 하기</button></div></div>';
  $('res').innerHTML='<div class="card">'+h+'</div>';$('res').style.display='flex';var rb=$('rvb');if(rb)rb.onclick=function(){openRev('틀린 문제 복습',wrongs)};if(window.idleArm)idleArm();setTimeout(function(){var r=$('rg1');if(r)r.setAttribute('stroke-dasharray',(C*pc/100)+' '+C)},80);
- $('again').onclick=startGame;$('home').onclick=function(){if(KEMB)kpost({type:'kart-home'});$('res').style.display='none';$('menu').style.display='flex';state='menu';STG=0;fit();dispatchEvent(new Event('resize'));toStart();updBest()}}
+ $('again').onclick=startGame;$('home').onclick=function(){if(KEMB)kpost({type:'kart-home'});$('res').style.display='none';$('menu').style.display='none';$('mode').style.display='flex';$('menu').className='ov m1';state='menu';STG=0;fit();dispatchEvent(new Event('resize'));toStart();updBest()}}
 function render(t){
  var fx=Math.cos(k.h),fz=-Math.sin(k.h);kart.position.set(k.x,0,-k.y);kart.rotation.y=k.h+spinA;
  if(state=='menu'){var ma=performance.now()/4500,rr=MODE2?60:50;camera.position.set(k.x+MCX+Math.cos(ma)*rr,26,-(k.y+MCY)+Math.sin(ma)*rr);camera.lookAt(k.x+MCX,10,-(k.y+MCY))}else{camera.position.set(k.x-fx*70+(Math.random()-.5)*shake*10,38+(Math.random()-.5)*shake*6,-k.y-fz*70);camera.lookAt(k.x+fx*40,10,-k.y+fz*40)}
@@ -951,7 +951,7 @@ function mkKart(){var K=pkBuild(),B=addBear(K);K.kart.rotation.y=-Math.PI/2;K.ka
 if(Q2){
  var _la=0;['touchstart','mousedown','keydown'].forEach(function(ev){addEventListener(ev,function(){var n=Date.now();if(n-_la>1000){_la=n;parent.postMessage({t:'act'},'*')}},true)});
  var GK=mkKart();gk=GK.g;GK.show(Q2.oc||'bear');
- window.qkHit=function(){var now=performance.now();if(GOK){var dx=k.x-GXp,dy=k.y-GYp,d=Math.hypot(dx,dy);if(d<18){var dl=d||1;k.x+=dx/dl*(18-d)*.5;k.y+=dy/dl*(18-d)*.5;k.sp*=.985;if(now>BUMP){BUMP=now+400;sfx('bump')}}}
+ window.qkHit=function(){var now=performance.now();if(GOK){var dx=k.x-GXp,dy=k.y-GYp,d=Math.hypot(dx,dy);if(d<20){var dl=d||1;k.x+=dx/dl*(20-d)*.6;k.y+=dy/dl*(20-d)*.6;k.sp*=.98;if(now>BUMP){BUMP=now+700;var ps=14+Math.max(0,GSP)*.12;k.x+=dx/dl*ps;k.y+=dy/dl*ps;k.sp*=.72;spinT=Math.max(spinT,.4);cleanT=0;stT=0;shake=.5;sfx('bump')}}}
   for(var i=HZ.length-1;i>=0;i--){var z=HZ[i];if(now-z.t>40000){scene.remove(z.m);HZ.splice(i,1);continue}if(now>INV&&Math.hypot(k.x-z.x,k.y-z.y)<14){INV=now+2200;scene.remove(z.m);HZ.splice(i,1);cleanT=0;stT=0;if(z.kind=='banana'){spinT=1.1;k.sp*=.5;msg('SLIP!','#ff7a7a',1100)}else{slowT=2.4;k.sp*=.4;wT=5;msg('SLOW','#ff7a7a',1100)}}}};
  var _dm=drawMM;drawMM=function(){_dm();if(GOK){var q=mp(GXp,GYp);mx.save();mx.translate(q[0],q[1]);mx.rotate(-GV);mx.fillStyle='#e53935';mx.strokeStyle='#fff';mx.lineWidth=3;mx.beginPath();mx.moveTo(15,0);mx.lineTo(-9,10);mx.lineTo(-4,0);mx.lineTo(-9,-10);mx.closePath();mx.stroke();mx.fill();mx.restore()}};
  addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data||{};if(d.t=='go'){clearHaz();WT=0;$('wcd').innerHTML='';INV=0;GOK=false;gk.visible=false;au();startGame();var nn=NM[2],sg=Q2.p==1?1:-1;k.x+=nn.x*sg*14;k.y+=nn.y*sg*14}else if(d.t=='cfg'){Q2.sub=d.sub;Q2.ch=d.ch;Q2.oc=d.oc;sub=d.sub;setChar(d.ch);GK.show(d.oc)}else if(d.t=='pause'){state='p2';clearHaz();if(AU.ctx){try{AU.lg.gain.value=0;AU.eg.gain.cancelScheduledValues(0);AU.eg.gain.value=0;AU.ctx.suspend()}catch(e){}}}else if(d.t=='pos'){GX=d.x;GY=d.y;GH=d.h;GV=d.hv;GSP=d.sp;GT=d.ts;GXp=GX;GYp=GY;if(!GOK){GOK=true;gk.position.set(GX,0,-GY);gk.rotation.y=GV;gk.visible=true}}else if(d.t=='drop')addHaz(d.kind,d.x,d.y);else if(d.t=='ks'){sl=d.l?1:0;sr=d.r?1:0;sset()}else if(d.t=='cd'){WT=performance.now()+d.n*1000}});
@@ -1013,7 +1013,7 @@ if(Q2){
   $('res').innerHTML='<div class="card c2"><div class="hd">'+ic('trophy')+'<h1>FINISH</h1></div><div class="bd"><div class="cols">'+col(1,w)+col(2,w)+'</div><div class="row"><button class="chip" id="h2">처음으로</button><button class="go" id="a2">다시 하기</button></div></div></div>';
   $('res').style.zIndex=20;$('res').style.display='flex';document.querySelectorAll('[data-rv]').forEach(function(b){b.onclick=function(){var p=+b.getAttribute('data-rv');openRev(p+'P 틀린 문제',R2[p].wr)}});
   $('a2').onclick=function(){$('res').style.display='none';begin2()};
-  $('h2').onclick=function(){if(KEMB)kpost({type:'kart-home'});$('res').style.display='none';$('p2').className='pre';pauseKids();state='menu';MODE2=false;$('menu').className='ov m1';restore1();show('mode',1)}}
+  $('h2').onclick=function(){if(KEMB)kpost({type:'kart-home'});$('res').style.display='none';$('p2').className='pre';pauseKids();state='menu';MODE2=false;$('menu').className='ov m1';restore1();show('menu',0);show('mode',1)}}
  function kmap(key,down){var m={a:[1,'l'],A:[1,'l'],d:[1,'r'],D:[1,'r'],ArrowLeft:[2,'l'],ArrowRight:[2,'r']}[key];if(!m||state!='p2'||SHOWN)return;KS[m[0]][m[1]]=down?1:0;try{$('f'+m[0]).contentWindow.postMessage({t:'ks',l:KS[m[0]].l,r:KS[m[0]].r},'*')}catch(e){}}
  addEventListener('keydown',function(e){if(state=='p2'&&['a','A','d','D','ArrowLeft','ArrowRight'].indexOf(e.key)>-1){e.preventDefault();kmap(e.key,1)}});
  addEventListener('keyup',function(e){if(state=='p2')kmap(e.key,0)});
