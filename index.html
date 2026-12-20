@@ -3721,7 +3721,7 @@ async function ktOnOver(d){
     await db.ref('kartDay/'+day+'/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, sub: sub, at: Date.now() } : cur; });
     await db.ref('kartTop/'+st.id).once('value');
     await db.ref('kartTop/'+st.id).transaction(function(cur){ return (!cur || tm < cur.tm) ? { name: st.name, tm: tm, ok: ok, tot: tot, sub: sub, date: day } : cur; });
-    await db.ref('kartLog/'+day).push({ id: st.id, name: st.name, sub: sub, tm: tm, ok: ok, tot: tot, at: Date.now() });
+    await db.ref('kartLog/'+day).push({ id: st.id, name: st.name, sub: sub, tm: tm, ok: ok, tot: tot, start: ktSt.startAt || Date.now(), at: Date.now() });
     saved = true;
   }catch(e){ console.error('kart save error', e); }
   if(!saved) gameToast('기록을 저장하지 못했어요');
@@ -3747,6 +3747,7 @@ async function ktOnOver2(d){
     }
     const pl = function(i){ const x = r[i] || {}; const n = ktSt.names[i]; return { id: n.id, name: n.name, tm: x.dnf ? null : (Number(x.tm) || null), ok: ktNum(x.ok, 0), tot: ktNum(x.tot, 0), dnf: x.dnf ? 1 : 0 }; };
     await mref.update({ sub: d.sub || 'mix', p: [pl(0), pl(1)], win: C.stake.win, lose: lost });
+    db.ref('kartLog/'+day).push({ name: ktSt.names[0].name + ' · ' + ktSt.names[1].name + ' (2인)', mode: 2, start: ktSt.startAt || Date.now(), at: Date.now() });
     gameToast(win.name + ' 승리! +' + C.stake.win + '점' + (C.stake.lose > 0 ? ' · ' + lose.name + ' −' + lost + '점' : ''), true);
   }catch(e){ console.error('kart match error', e); }
 }
@@ -3796,7 +3797,7 @@ window.addEventListener('message', function(e){
   if(!f.contentWindow || e.source !== f.contentWindow) return;
   const d = e.data || {};
   if(d.type === 'kart-mode'){ ktSt.mode = d.mode === 2 ? 2 : 1; ktSt.names = []; ktSt.pickIdx = 0; ktSt.started = false; ktSt.playing = false; ktLayout(); ktShowPick(); }
-  else if(d.type === 'kart-home'){ if(ktSt.playing) return; ktSt.names = []; ktSt.mode = 1; ktSt.started = false; ktSt.dock = false; ktPanelHide(); ktBarShow(true); ktLayout(); }
+  else if(d.type === 'kart-home'){ ktSt.playing = false; ktSt.names = []; ktSt.mode = 1; ktSt.started = false; ktSt.dock = false; ktPanelHide(); ktBarShow(true); ktLayout(); }
   else if(d.type === 'kart-start') ktOnStart(d);
   else if(d.type === 'kart-over') ktOnOver(d);
   else if(d.type === 'kart-over2') ktOnOver2(d);

@@ -866,16 +866,25 @@
           <div id="ktaTop"></div>
         </div>
         <div class="section">
-          <h3>오늘 플레이 현황</h3>
-          <p class="hint" style="margin-top:-4px;">횟수를 초기화하면 그 학생이 오늘 다시 플레이할 수 있어요. 2인전도 한 판에 한 번씩 써요.</p>
+          <h3>오늘 2인전 <span id="ktaMatchCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
+          <div id="ktaMatches"></div>
+        </div>
+        <div class="section">
+          <div class="collapse-header" id="ktaFoldTHeader"><h3 style="margin:0;">⏱️ 오늘 플레이 시각</h3><span class="chev">▾</span></div>
+          <div class="collapse-body" id="ktaFoldTBody">
+          <p class="hint">한 판마다 시작한 시각과 끝난 시각이에요(시간순). 관리자 페이지에서만 보여요.</p>
+          <div id="ktaTimeList"></div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="collapse-header" id="ktaFoldPHeader"><h3 style="margin:0;">🎮 오늘 플레이 현황</h3><span class="chev">▾</span></div>
+          <div class="collapse-body" id="ktaFoldPBody">
+          <p class="hint">횟수를 초기화하면 그 학생이 오늘 다시 플레이할 수 있어요. 2인전도 한 판에 한 번씩 써요.</p>
           <div id="ktaPlays"></div>
           <div class="divider"></div>
           <button class="btn danger" id="ktaResetAll" type="button">카트 기록 전체 초기화</button>
           <span class="msg" id="ktaResetMsg"></span>
-        </div>
-        <div class="section">
-          <h3>오늘 2인전 <span id="ktaMatchCnt" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span></h3>
-          <div id="ktaMatches"></div>
+          </div>
         </div>
       </div>
 
@@ -4199,6 +4208,11 @@ async function ktaRenderPlays(){
     }).join('') : '<p class="hint">등록된 학생이 없어요.</p>';
   }catch(e){ console.error('kart plays error', e); }
 }
+function ktaRenderLog(logs){
+  const hms = function(ts){ const d = new Date(ts); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2); };
+  const rows = Object.keys(logs).map(function(k){ return logs[k]; }).sort(function(x, y){ return (x.start || x.at) - (y.start || y.at); });
+  document.getElementById('ktaTimeList').innerHTML = rows.length ? rows.map(function(r){ return '<div class="roster-row"><span class="name">' + escapeHtml(r.name || '') + '</span><span style="font-weight:700;">' + (r.start ? hms(r.start) : '??:??:??') + ' ~ ' + hms(r.at) + '</span></div>'; }).join('') : '<p class="hint">오늘 플레이 기록이 아직 없어요.</p>';
+}
 function ktaRenderMatches(m){
   const keys = Object.keys(m || {}).filter(function(k){ return m[k] && m[k].p; }).sort().reverse();
   document.getElementById('ktaMatches').innerHTML = keys.map(function(k){
@@ -4234,6 +4248,9 @@ function ktaInit(){
   setInterval(ktaRenderCfg, 30000);
   db.ref('kartDay/' + todayStr()).on('value', function(snap){ ktaRenderDay(snap.val() || {}); });
   db.ref('kartDay/' + todayStr()).on('value', ktaRenderPlays);
+  db.ref('kartLog/' + todayStr()).on('value', function(snap){ ktaRenderLog(snap.val() || {}); });
+  document.getElementById('ktaFoldTHeader').addEventListener('click', function(){ this.classList.toggle('open'); document.getElementById('ktaFoldTBody').classList.toggle('open'); });
+  document.getElementById('ktaFoldPHeader').addEventListener('click', function(){ this.classList.toggle('open'); document.getElementById('ktaFoldPBody').classList.toggle('open'); });
   db.ref('kartPlays/' + todayStr()).on('value', ktaRenderPlays);
   db.ref('kartTop').on('value', function(snap){ ktaRenderTop(snap.val() || {}); });
   document.getElementById('ktaPlays').addEventListener('click', async function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-kr'); if(k){ await db.ref('kartPlays/' + todayStr() + '/' + k).remove(); ktaRenderPlays(); } });
