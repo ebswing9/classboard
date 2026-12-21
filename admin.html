@@ -816,9 +816,14 @@
         <div class="section">
           <h3>카트 레이싱 공개</h3>
           <p class="hint" style="margin-top:-4px; margin-bottom:12px;">켜면 대시보드 출결 패널에 카트 버튼이 나타나요. <b>항상 켜기</b>는 시간과 상관없이 열어 두고, <b>자동 운영</b>은 정한 시각·기간에만 자동으로 열렸다가 닫혀요. 둘 중 하나라도 해당하면 열려요.</p>
-          <div class="publish-row"><span>항상 켜기</span><button class="publish-btn off" id="ktaEnabled">꺼짐</button></div>
-          <div class="publish-row"><span>자동 운영 <span style="font-size:11px; color:var(--muted); font-weight:600;">정해둔 시각·기간마다</span></span><button class="publish-btn off" id="ktaAuto">꺼짐</button></div>
-          <div class="publish-row"><span>오늘만 쉬기</span><button class="publish-btn off" id="ktaOff">꺼짐</button></div>
+          <div class="publish-row" style="flex-wrap:wrap; margin-bottom:12px;">
+            <span>항상 켜기</span><button class="publish-btn off" id="ktaEnabled">꺼짐</button>
+            <span style="margin-left:14px;">자동 운영</span><button class="publish-btn off" id="ktaAuto">꺼짐</button>
+            <span style="margin-left:14px;">오늘만 쉬기</span><button class="publish-btn off" id="ktaOff">꺼짐</button>
+          </div>
+          <div class="field"><label>열어 둘 플레이 방식</label>
+            <select id="ktaModes"><option value="1">1인 모드만</option><option value="2">2인 모드만</option><option value="both">1인·2인 모두</option></select>
+          </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <div class="field" style="flex:1; min-width:140px;"><label>시작 시각</label><input type="time" id="ktaStart" value="12:30"></div>
             <div class="field" style="flex:1; min-width:140px;"><label>종료 시각</label><input type="time" id="ktaEnd" value="13:10"></div>
@@ -4179,6 +4184,7 @@ function ktaRenderCfg(){
   timePickers['ktaStart'].setValue(s.start || '12:30'); timePickers['ktaEnd'].setValue(s.end || '13:10');
   const t0 = todayStr(), t14 = todayStr(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 14));
   if(datePickers['ktaFrom']) datePickers['ktaFrom'].setValue(s.from || t0); if(datePickers['ktaTo']) datePickers['ktaTo'].setValue(s.to || t14);
+  document.getElementById('ktaModes').value = (c.modes === '2' || c.modes === 'both') ? c.modes : '1';
   document.getElementById('ktaLimit').value = ktaN(c.limit, 1);
   document.getElementById('ktaBAtt').value = ktaN(b.att, 1); document.getElementById('ktaBQuiz').value = ktaN(b.quiz, 1); document.getElementById('ktaBPuz').value = ktaN(b.puzzle, 1);
   document.getElementById('ktaRMode').value = r.mode === 'off' ? 'off' : 'daily-top';
@@ -4262,6 +4268,7 @@ function ktaInit(){
     ktaFlash('ktaResetMsg', '초기화했어요 ✓'); ktaRenderPlays();
   });
   db.ref('kartMatch/' + todayStr()).on('value', function(snap){ ktaRenderMatches(snap.val() || {}); });
+  document.getElementById('ktaModes').addEventListener('change', function(){ db.ref('config/kart/modes').set(this.value); });
   document.getElementById('ktaEnabled').addEventListener('click', function(){ db.ref('config/kart/enabled').set(!(ktaCfg.enabled === true)); });
   document.getElementById('ktaAuto').addEventListener('click', async function(){
     const s = ktaCfg.sched || {}, on = !s.on, t0 = todayStr();

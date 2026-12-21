@@ -3582,6 +3582,8 @@ function ktSchedActive(){
   const n = srNow();
   return n >= srWindowMs(d, s.start || '12:30') && n < srWindowMs(d, s.end || '13:10');
 }
+function ktModes(){ const m = ktCfg && ktCfg.modes; return (m === '2' || m === 'both') ? m : '1'; }
+function ktSendModes(){ try{ const f = document.getElementById('ktFrame'); if(f && f.contentWindow) f.contentWindow.postMessage({ type:'kart-modes', modes: ktModes() }, '*'); }catch(e){} }
 function ktIsOpen(){ return !!(ktCfg && (ktCfg.enabled === true || ktSchedActive())); }
 function updateKtIcon(){
   document.getElementById('ktIconBtn').style.display = (ktIsOpen() && openPanelType === 'attendance') ? 'flex' : 'none';
@@ -3607,7 +3609,8 @@ function ktOpen(){
   ktSt = { mode:1, names:[], pickIdx:0, playing:false, started:false, over:false, matchId:null, startAt:0, dock:false, slots:[null,null], active:0 };
   ktPanelHide(); ktBarShow(true);
   const w = ktWinEl(); w.classList.add('open'); ktLayout();
-  document.getElementById('ktFrame').src = 'qcr.html?embed=1&t=' + Date.now();
+  const kf = document.getElementById('ktFrame'); kf.onload = function(){ ktSendModes(); };
+  kf.src = 'qcr.html?embed=1&t=' + Date.now();
 }
 function ktClose(){
   document.getElementById('ktAsk').classList.remove('open');
@@ -3808,7 +3811,9 @@ window.addEventListener('message', function(e){
   const f = document.getElementById('ktFrame');
   if(!f.contentWindow || e.source !== f.contentWindow) return;
   const d = e.data || {};
-  if(d.type === 'kart-mode'){ ktSt.mode = d.mode === 2 ? 2 : 1; ktSt.names = []; ktSt.pickIdx = 0; ktSt.started = false; ktSt.playing = false; ktLayout(); ktShowPick(); }
+  if(d.type === 'kart-ready'){ ktSendModes(); return; }
+  if(d.type === 'kart-mode'){ const mm = ktModes(); if((d.mode === 2 && mm === '1') || (d.mode !== 2 && mm === '2')){ try{ document.getElementById('ktFrame').contentWindow.postMessage({ type:'kart-cancel' }, '*'); }catch(e){} ktSendModes(); return; }
+    ktSt.mode = d.mode === 2 ? 2 : 1; ktSt.names = []; ktSt.pickIdx = 0; ktSt.started = false; ktSt.playing = false; ktLayout(); ktShowPick(); }
   else if(d.type === 'kart-home'){ ktSt.playing = false; ktSt.names = []; ktSt.mode = 1; ktSt.started = false; ktSt.dock = false; ktPanelHide(); ktBarShow(true); ktLayout(); }
   else if(d.type === 'kart-start') ktOnStart(d);
   else if(d.type === 'kart-over') ktOnOver(d);
@@ -3821,7 +3826,7 @@ document.getElementById('ktAskYes').addEventListener('click', ktClose);
 document.getElementById('ktRankBtn').addEventListener('click', function(){ ktBarShow(false); ktShowRank(); });
 function ktAttachListener(){
   db.ref('config/kart').on('value', function(snap){
-    ktCfg = snap.val(); ktOpenNow = ktIsOpen(); updateKtIcon();
+    ktCfg = snap.val(); ktOpenNow = ktIsOpen(); updateKtIcon(); ktSendModes();
     if(!ktOpenNow && !ktSt.playing) ktClose();
   });
   setInterval(function(){
