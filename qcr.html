@@ -548,12 +548,12 @@ function setQual(n){qual=n;resize();document.getElementById('qual').textContent=
 window.addEventListener('resize',resize);
 /* ---- game state ---- */
 var $=function(id){return document.getElementById(id)};
-var sub='mix',state='menu',k={x:0,y:0,h:0,sp:0},steer=0,lap=1,tm=0,cd=0,prevI=0,boostT=0,boostM=1,slowT=0,spinT=0,spinA=0,held=null,quiz=null,done={},ok=0,bad=0,miss=0,wrongs=[],msgT=0,maxTouch=0,shake=0,hitCool=0,cleanT=0,OBS=[];
+var MXI=0,sub='mix',state='menu',k={x:0,y:0,h:0,sp:0},steer=0,lap=1,tm=0,cd=0,prevI=0,boostT=0,boostM=1,slowT=0,spinT=0,spinA=0,held=null,quiz=null,done={},ok=0,bad=0,miss=0,wrongs=[],msgT=0,maxTouch=0,shake=0,hitCool=0,cleanT=0,OBS=[];
 var lpT='';function lapShow(t){msg(t,'#ffd24a',1300)}
 function msg(t,c,ms){var e=$('msg');e.textContent=t;e.style.color=c||'#fff';msgT=ms||1200}
 function startGame(){
  if(KEMB&&!window.QK2)kpost({type:'kart-start',mode:1,sub:sub});
- k.x=P[2].x;k.y=P[2].y;k.h=Math.atan2(P[3].y-P[1].y,P[3].x-P[1].x);k.sp=0;prevI=2;lap=1;tm=0;cd=3.99;boostT=slowT=spinT=0;cleanT=0;stT=0;wT=0;DK=[];held=null;quiz=null;done={};ok=bad=miss=0;wrongs=[];
+ k.x=P[2].x;k.y=P[2].y;k.h=Math.atan2(P[3].y-P[1].y,P[3].x-P[1].x);k.sp=0;prevI=2;MXI=2;lap=1;tm=0;cd=3.99;boostT=slowT=spinT=0;cleanT=0;stT=0;wT=0;DK=[];held=null;quiz=null;done={};ok=bad=miss=0;wrongs=[];
  boxes.forEach(function(b){b.visible=false});OBS.forEach(function(o){o.visible=true});state='ready';$('menu').style.display='none';$('res').style.display='none';
  ['bl','br'].forEach(function(id){$(id).style.display='block'})}
 function nearest(){var bi=0,bd=1e12;for(var i=0;i<N;i++){var d=(P[i].x-k.x)*(P[i].x-k.x)+(P[i].y-k.y)*(P[i].y-k.y);if(d<bd){bd=d;bi=i}}return bi}
@@ -565,9 +565,10 @@ function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;retu
 function update(dt){
  if(state=='ready'){cd-=RDT;$('msg').textContent=cd>0?Math.floor(cd):'GO!';$('msg').style.color='#ffd24a';msgT=0;if(cd<=-.6){state='run';$('msg').textContent='';lapShow('LAP 1/'+LAPS)}}
  var i=nearest(),run=state=='run';MYI=i;
- if(run){tm+=dt;
+ if(run){tm+=dt;if(i>MXI&&i-MXI<N*.35)MXI=i;
+
   var lat=(k.x-P[i].x)*NM[i].x+(k.y-P[i].y)*NM[i].y,off=Math.abs(lat)>HWI[i];
-  if(prevI>N*.75&&i<N*.25&&Math.abs((k.x-P[0].x)*NM[0].x+(k.y-P[0].y)*NM[0].y)>HWI[0]){msg('NO LAP','#ff7a7a',1100)}else if(prevI>N*.75&&i<N*.25){lap++;if(lap>LAPS){finish();return}lapShow(lap==LAPS?'FINAL LAP':'LAP '+lap+'/'+LAPS);OBS.forEach(function(o){o.visible=true})}prevI=i;
+  if(prevI>N*.75&&i<N*.25&&Math.abs((k.x-P[0].x)*NM[0].x+(k.y-P[0].y)*NM[0].y)>HWI[0]){msg('NO LAP','#ff7a7a',1100)}else if(prevI>N*.75&&i<N*.25){if(MXI<N*.75){prevI=i;msg('NO LAP','#ff7a7a',1100)}else{MXI=i;lap++;if(lap>LAPS){finish();return}lapShow(lap==LAPS?'FINAL LAP':'LAP '+lap+'/'+LAPS);OBS.forEach(function(o){o.visible=true})}}prevI=i;
   var tg=70*S/S,th=Math.atan2(P[(i+6)%N].y-P[i].y,P[(i+6)%N].x-P[i].x);
   steerV+=(steer-steerV)*Math.min(1,dt*5);k.h+=steerV*1.8*dt+norm(th-k.h)*(off?0:1.2)*(steer?.3:1)*dt;
   if(off)cleanT=Math.max(0,cleanT-dt*5);else cleanT+=dt;if(Math.abs(steer)<.01&&!off)stT=Math.min(4,stT+dt*(wT>0?.35:(stT<2?.55:.8)));else stT=Math.max(0,stT-dt*.5);var tv=200*(off?.3:1)*(1-.02*Math.abs(steerV))*Math.min(2.8,(1+.02*cleanT)*(1+.3*stT));if(boostT>0){tv+=76*boostM;boostT-=dt}if(slowT>0){tv*=.6;slowT-=dt}if(wT>0)wT-=dt;if(spinT>0){tv*=.6;spinT-=dt;spinA+=dt*12}else spinA=0;
