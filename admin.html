@@ -900,6 +900,11 @@
             <span>대시보드에 뽑기판 버튼 보이기</span>
             <button class="publish-btn off" id="pbaToggle">꺼짐</button>
           </div>
+          <div class="publish-row" style="margin-bottom:10px;">
+            <span>예약 없이 바로 공개 <span style="font-size:11px; color:var(--muted); font-weight:600;">선생님이 있을 때</span></span>
+            <button class="publish-btn off" id="pbaLive">꺼짐</button>
+          </div>
+          <p class="hint" style="margin-top:-2px;">켜면 학생이 칸을 고르는 즉시 상품이 정해지고 바로 뜯어요. 끄면 예약 → 선생님 확인 → 뜯기 순서예요. 바꿔도 이미 들어온 예약은 그대로 남아요.</p>
           <p class="hint" style="margin-top:-2px;">켜면 대시보드 출결 패널에 뽑기판 버튼이 나타나요. 꺼두면 학생 화면에는 아무것도 안 보여요. 예약은 칠판에서만 할 수 있어요.</p>
           <div id="pbaStatus" class="hint" style="font-weight:700; color:var(--text);"></div>
           <span class="msg" id="pbaMsg"></span>
@@ -4027,7 +4032,7 @@ async function gameAllowedLoaderA(limit, bonusOverride){
 }
 
 /* ---------- 뽑기판 ----------
-   config/prizeBoard = {id, open, cells, price, lim1, lim2} / prizeDefs/{id} = [{n,t,c,p}]
+   config/prizeBoard = {id, open, cells, price, lim1, lim2, mode('live'=예약 없이 바로 공개)} / prizeDefs/{id} = [{n,t,c,p}]
    prizeSlots/{id}/{칸} = {state:'pend'|'ok'|'open', sid, name, buy, cost, day, seq, okAt?, prize?, type?, pts?}
    prizeHold/{id}/{칸} = {prize,type,pts} (선생님이 '확인'할 때 미리 정해 둔 상품. 학생이 뜯으면 칸으로 옮겨지고 지워짐)
    prizeChances/{sid}, prizeUse/{id}/{sid}, prizeDay/{날짜}/{sid}, prizeGifts/{키} = {bid, idx, sid, name, prize, at, done?, doneAt?}
@@ -4037,8 +4042,9 @@ function pbaFlash(t){ const m = document.getElementById('pbaMsg'); m.textContent
 function pbaNum(id){ const v = document.getElementById(id).value.trim(); if(v === '') return null; const n = parseInt(v, 10); return n >= 0 ? n : null; }
 function pbaRenderStatus(){
   const c = pba.cfg, btn = document.getElementById('pbaToggle'), st = document.getElementById('pbaStatus');
-  if(!(c && c.id)){ btn.textContent = '판 없음'; btn.className = 'publish-btn off'; st.textContent = ''; return; }
+  if(!(c && c.id)){ btn.textContent = '판 없음'; btn.className = 'publish-btn off'; st.textContent = ''; const l0 = document.getElementById('pbaLive'); l0.textContent = '꺼짐'; l0.className = 'publish-btn off'; return; }
   btn.textContent = c.open ? '켜짐' : '꺼짐'; btn.className = 'publish-btn ' + (c.open ? 'on' : 'off');
+  const lv = document.getElementById('pbaLive'); lv.textContent = c.mode === 'live' ? '켜짐' : '꺼짐'; lv.className = 'publish-btn ' + (c.mode === 'live' ? 'on' : 'off');
   let op = 0, pc = 0, kc = 0; Object.keys(pba.slots).forEach(function(k){ const q = pba.slots[k].state; if(q === 'open') op++; else if(q === 'ok') kc++; else pc++; });
   const lim = []; if(c.lim1 != null) lim.push('한 판 ' + c.lim1 + '번'); if(c.lim2 != null) lim.push('하루 ' + c.lim2 + '번');
   st.textContent = '전체 ' + c.cells + '칸 · 뜯음 ' + op + ' · 확인 대기 ' + pc + ' · 뜯을 차례 ' + kc + ' · 남음 ' + (c.cells - op - pc - kc) + (c.price != null ? ' · 구매 ' + c.price + '점' : ' · 구매 불가') + (lim.length ? ' · ' + lim.join(' · ') : '');
@@ -4307,6 +4313,10 @@ function pbaInit(){
     if(!(pba.cfg && pba.cfg.id)){ pbaFlash('먼저 새 판을 열어 주세요'); return; }
     await db.ref('config/prizeBoard/open').set(!pba.cfg.open);
   });
+  document.getElementById('pbaLive').addEventListener('click', async function(){
+    if(!(pba.cfg && pba.cfg.id)){ pbaFlash('먼저 새 판을 열어 주세요'); return; }
+    await db.ref('config/prizeBoard/mode').set(pba.cfg.mode === 'live' ? 'rsv' : 'live');
+  });
   async function pbaListClick(e){
     const t = e.target, g = function(a){ return t.getAttribute && t.getAttribute(a); };
     if(g('data-o') !== null && g('data-o') !== undefined){ await pbaTearMany([parseInt(g('data-o'), 10)]); return; }
@@ -4373,7 +4383,7 @@ function pbaInit(){
     if(pba.cfg && pba.cfg.id){ let pc = 0; Object.keys(pba.slots).forEach(function(k){ if(pba.slots[k].state === 'pend') pc++; }); if(!confirm('새 판을 열면 지금 판은 닫혀요.' + (pc ? '\n뜯기 대기 ' + pc + '칸이 남아 있어요(점수·기회는 돌려주지 않아요).' : '') + '\n계속할까요?')) return; }
     const id = String(Date.now());
     await db.ref('prizeDefs/' + id).set(defs);
-    await db.ref('config/prizeBoard').set({ id: id, open: !!(pba.cfg && pba.cfg.open), cells: cn, price: price, lim1: lim1, lim2: lim2, createdAt: Date.now() });
+    await db.ref('config/prizeBoard').set({ id: id, open: !!(pba.cfg && pba.cfg.open), cells: cn, price: price, lim1: lim1, lim2: lim2, mode: (pba.cfg && pba.cfg.mode === 'live') ? 'live' : 'rsv', createdAt: Date.now() });
     pbaFlash('새 판을 열었어요');
   });
 }

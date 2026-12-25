@@ -3323,7 +3323,7 @@ document.getElementById('pzPicker').addEventListener('click', function(e){ if(e.
 document.getElementById('pzCloseBtn').addEventListener('click', function(){ pzOverlay.classList.remove('open'); pzStopBoardListener(); pzPending = null; pzDrag = null; });
 
 /* ===== 뽑기판 =====
-   config/prizeBoard = { id, open, cells, price, lim1, lim2 }   (open = 학생에게 공개)
+   config/prizeBoard = { id, open, cells, price, lim1, lim2, mode }   (open = 학생에게 공개, mode:'live' = 선생님 있음·예약 없이 바로 공개 / 그 외 = 예약 후 확인)
    prizeSlots/{id}/{칸번호 0~} = { state:'pend'|'ok'|'open', sid, name, buy, cost, day, seq, prize?, type?:'real'|'pt'|'no', pts? }
    prizeHold/{id}/{칸} = {prize,type,pts}  선생님이 '확인'할 때 미리 정해 둔 상품. 학생이 뜯으면 칸으로 옮겨지고 지워짐
    prizeChances/{sid} = 선생님이 준 기회 / prizeUse/{id}/{sid} = 이 판 예약 횟수 / prizeDay/{날짜}/{sid} = 그날 예약 횟수
@@ -3474,6 +3474,7 @@ document.getElementById('pbNames').addEventListener('click', async function(e){
     if(cfg.lim2 != null && (r[1].val() || 0) >= cfg.lim2){ pbToast(name + ' 하루 한도'); return; }
   }catch(err){}
   pbSel = { sid: sid, name: name, chance: ch > 0 };
+  document.getElementById('pbCfYes').textContent = (cfg.mode === 'live') ? '뽑기' : '예약';
   document.getElementById('pbCfT').textContent = name;
   document.getElementById('pbCfP').textContent = (pbPick + 1) + '번 칸';
   document.getElementById('pbCfNote').innerHTML = ch > 0
@@ -3482,7 +3483,41 @@ document.getElementById('pbNames').addEventListener('click', async function(e){
   pbPopStep('conf');
 });
 // 한도 → 칸 차지 → 대금 순서로 처리하고, 중간에 실패하면 거꾸로 되돌린다
-async function pbReserve(sid, name, idx, useChance){
+function pbPoolKey(t, n, p){ return t === 'no' ? 'no' : (t === 'pt' ? 'pt|' + (parseInt(p, 10) || 0) : 'real|' + n); }
+// 바로 공개 모드: 칸을 차지한 직후 상품을 정해 '뜯을 차례'(ok)로 넘긴다. 동시에 눌러도 상품 수를 넘기지 않도록 잠금을 잡고 한 명씩 처리한다
+async function pbLiveDraw(idx, sid, undo){
+  const id = pbCfg.id, lockRef = db.ref('prizeLock/' + id);
+  let got = false, locked = false;
+  try{
+    for(let t = 0; t < 10 && !got; t++){
+      await lockRef.once('value');
+      const lr = await lockRef.transaction(function(c){ return (c && Date.now() - c < 8000) ? undefined : Date.now(); });
+      if(lr.committed){ got = true; locked = true; } else await new Promise(function(res){ setTimeout(res, 300); });
+    }
+  }catch(e){ got = true; }   // 잠금 경로를 못 쓰는 경우(권한 등)에도 진행
+  if(!got) return '잠시 뒤 다시 눌러 주세요';
+  try{
+    const dv = (await db.ref('prizeDefs/' + id).once('value')).val();
+    const defs = Array.isArray(dv) ? dv : Object.keys(dv || {}).map(function(k){ return dv[k]; });
+    const slots = (await db.ref('prizeSlots/' + id).once('value')).val() || {}, holds = (await db.ref('prizeHold/' + id).once('value')).val() || {};
+    const used = {};
+    Object.keys(slots).forEach(function(k){ const c = slots[k]; if(c.state === 'open'){ const q = pbPoolKey(c.type, c.prize, c.pts); used[q] = (used[q] || 0) + 1; } });
+    Object.keys(holds).forEach(function(k){ const c = holds[k]; if(slots[k] && slots[k].state === 'ok'){ const q = pbPoolKey(c.type, c.prize, c.pts); used[q] = (used[q] || 0) + 1; } });
+    const pool = [];
+    defs.forEach(function(d){ const key = pbPoolKey(d.t, d.n, d.p), c = parseInt(d.c, 10) || 0, u = used[key] || 0; used[key] = Math.max(0, u - c); for(let q = 0; q < c - u; q++) pool.push(d); });
+    if(!pool.length) return '상품 소진';
+    const pz = pool[Math.floor(Math.random() * pool.length)];
+    const hold = { prize: pz.t === 'no' ? '꽝' : (pz.t === 'pt' ? '포인트 ' + pz.p + '점' : pz.n), type: pz.t, pts: pz.t === 'pt' ? (parseInt(pz.p, 10) || 0) : 0 };
+    const hRef = db.ref('prizeHold/' + id + '/' + idx), slotRef = db.ref('prizeSlots/' + id + '/' + idx);
+    await hRef.set(hold); undo.push(function(){ return hRef.remove(); });
+    await slotRef.once('value');
+    const r = await slotRef.transaction(function(c){ return (c && c.state === 'pend' && c.sid === sid) ? { state:'ok', sid:c.sid, name:c.name, buy:c.buy, cost:c.cost, day:c.day, seq:c.seq, at:c.at, okAt:Date.now() } : undefined; });
+    if(!r.committed) return '오류';
+    return null;
+  }catch(err){ console.error('prize live draw error', err); return '오류'; }
+  finally{ if(locked){ try{ lockRef.remove(); }catch(e){} } }
+}
+async function pbReserve(sid, name, idx, useChance, live){
   const cfg = pbCfg, id = cfg.id, day = todayStr(), undo = [];
   async function rollback(){ for(let k = undo.length - 1; k >= 0; k--){ try{ await undo[k](); }catch(e){} } }
   async function bump(path, lim){
@@ -3500,6 +3535,7 @@ async function pbReserve(sid, name, idx, useChance){
     const claim = await slotRef.transaction(function(cur){ return cur ? undefined : { state: 'pend', sid: sid, name: name, buy: !useChance, cost: useChance ? 0 : cfg.price, day: day, seq: Date.now(), at: Date.now() }; });
     if(!claim.committed){ await rollback(); return '이미 예약된 칸'; }
     undo.push(function(){ return slotRef.remove(); });
+    if(live){ const de = await pbLiveDraw(idx, sid, undo); if(de){ await rollback(); return de; } }
     let r;
     if(useChance){
       await db.ref('prizeChances/' + sid).once('value');
@@ -3517,8 +3553,10 @@ document.getElementById('pbCfYes').addEventListener('click', async function(){
   if(pbBusy || !pbSel) return; pbBusy = true;
   const sel = pbSel, idx = pbPick;
   try{
-    const err = await pbReserve(sel.sid, sel.name, idx, sel.chance);
+    const live = !!(pbCfg && pbCfg.mode === 'live');
+    const err = await pbReserve(sel.sid, sel.name, idx, sel.chance, live);
     if(err){ pbPopHide(); pbToast(err); return; }
+    if(live){ await pbDoTear(idx); return; }
     document.getElementById('pbRBig').textContent = (idx + 1) + '번 칸';
     document.getElementById('pbRWho').textContent = sel.name;
     pbPopStep('res');
@@ -3541,19 +3579,19 @@ async function pbTear(idx){
     return { done: done };
   }catch(err){ console.error('prize tear error', err); return { err: '오류' }; }
 }
+async function pbDoTear(idx){
+  pbPopHide();
+  const r = await pbTear(idx);
+  if(r.err){ pbToast(r.err); return; }
+  const d = r.done, big = document.getElementById('pbZBig'), p = d.prize || '';
+  document.getElementById('pbZTag').textContent = (idx + 1) + '번 칸';
+  big.textContent = p; big.style.fontSize = (p.length > 16 ? 17 : (p.length > 9 ? 22 : 30)) + 'px';
+  document.getElementById('pbZWho').textContent = d.name;
+  setTimeout(function(){ pbPopStep('prz'); }, 800);
+}
 document.getElementById('pbTYes').addEventListener('click', async function(){
   if(pbBusy) return; pbBusy = true;
-  const idx = pbPick;
-  try{
-    pbPopHide();
-    const r = await pbTear(idx);
-    if(r.err){ pbToast(r.err); return; }
-    const d = r.done, big = document.getElementById('pbZBig'), p = d.prize || '';
-    document.getElementById('pbZTag').textContent = (idx + 1) + '번 칸';
-    big.textContent = p; big.style.fontSize = (p.length > 16 ? 17 : (p.length > 9 ? 22 : 30)) + 'px';
-    document.getElementById('pbZWho').textContent = d.name;
-    setTimeout(function(){ pbPopStep('prz'); }, 800);
-  } finally { pbBusy = false; }
+  try{ await pbDoTear(pbPick); } finally { pbBusy = false; }
 });
 
 /* ===== 카트 레이싱 (qcr.html을 아래쪽에 붙은 창으로 띄움) =====
